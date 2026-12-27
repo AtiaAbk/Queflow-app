@@ -194,3 +194,31 @@ html, body, [class*="css"], .stApp {
     border-radius: 14px;
     padding: 1.1rem 0.5rem 0.95rem 0.5rem;
     text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+.mc-total {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+    border: 1px solid rgba(147, 197, 253, 0.35);
+}
+.mc-done {
+    background: linear-gradient(135deg, #059669, #047857);
+    box-shadow: 0 6px 20px rgba(5, 150, 105, 0.45);
+    border: 1px solid rgba(110, 231, 183, 0.35);
+}
+.mc-pending {
+    background: linear-gradient(135deg, #d97706, #b45309);
+    box-shadow: 0 6px 20px rgba(217, 119, 6, 0.45);
+    border: 1px solid rgba(253, 211, 77, 0.35);
+}
+.mc-expired {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    box-shadow: 0 6px 20px rgba(220, 38, 38, 0.45);
+    border: 1px solid rgba(252, 165, 165, 0.35);
+}
+.metric-icon { font-size: 1.25rem; display: block; margin-bottom: 0.25rem; }
+.metric-label {
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: rgba(255,255,255,0.8); margin: 0 0 0.3rem 0;
+}
