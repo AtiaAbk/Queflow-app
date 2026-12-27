@@ -173,3 +173,36 @@ class TaskRepository:
             row = conn.execute("SELECT * FROM tasks WHERE id = ?", (int(task_id),)).fetchone()
             return self._row_to_task(row) if row else None
 
+    def list_tasks(
+        self,
+        status: Optional[str] = None,
+        search: Optional[str] = None,
+        priority: Optional[str] = None,
+        category: Optional[str] = None,
+        reference: Optional[datetime] = None,
+    ) -> List[TaskItem]:
+        with self._connect() as conn:
+            rows = conn.execute("SELECT * FROM tasks ORDER BY time ASC, id ASC").fetchall()
+        items = [self._row_to_task(r) for r in rows]
+
+        ref = reference or now_local()
+        if status and status.lower() != "all":
+            wanted = status.lower()
+            items = [t for t in items if t.status_key(ref) == wanted]
+        if priority and priority.lower() != "all":
+            wanted_p = priority.lower()
+            items = [t for t in items if t.priority.lower() == wanted_p]
+        if category and category.lower() != "all":
+            wanted_c = category.lower()
+            items = [t for t in items if t.category.lower() == wanted_c]
+        if search and search.strip():
+            needle = search.strip().lower()
+            items = [
+                t
+                for t in items
+                if needle in t.task.lower()
+                or needle in t.notes.lower()
+                or needle in t.category.lower()
+            ]
+        return items
+
