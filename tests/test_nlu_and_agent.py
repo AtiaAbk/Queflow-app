@@ -70,3 +70,21 @@ def test_banglish_add_done_and_remove_commands(tmp_path: Path):
     assert len(repo.list_tasks()) == 0
 
 
+def test_snooze_and_bulk_delete_expired(tmp_path: Path):
+    agent, repo = _make_agent(tmp_path)
+    t1 = repo.add_task("Old Expired Quiz", datetime(2026, 12, 28, 9, 0, 0))
+    t2 = repo.add_task("Project Presentation", datetime(2026, 12, 28, 13, 0, 0))
+    assert t1.is_expired(REF)
+    assert t2.is_pending(REF)
+
+    snz = agent.handle_command("Hey Kiuee snooze project presentation by 30 minutes", reference=REF)
+    assert snz is not None and snz.intent == "snooze_task"
+    refreshed = repo.get_task_by_id(t2.id)
+    assert refreshed is not None
+    assert refreshed.scheduled_dt == datetime(2026, 12, 28, 13, 30, 0)
+
+    clr = agent.handle_command("Hey Kiuee clear all expired tasks", reference=REF)
+    assert clr is not None and clr.intent == "bulk_delete"
+    remaining = repo.list_tasks()
+    assert len(remaining) == 1
+    assert remaining[0].id == t2.id
