@@ -19,3 +19,10 @@ def test_relative_minutes_and_hours():
     assert dt2 == datetime(2026, 12, 28, 12, 0, 0)
 
 
+def test_tomorrow_at_pm():
+    dt, clean, matched = extract_natural_datetime("submit lab report tomorrow at 5:30 pm", reference=REF)
+    assert matched is True
+    assert dt == datetime(2026, 12, 29, 17, 30, 0)
+    assert clean == "submit lab report"
+
+
