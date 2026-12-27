@@ -41,3 +41,7 @@ class TaskItem:
     created_at: str = ""
     updated_at: str = ""
 
+    @property
+    def scheduled_dt(self) -> datetime:
+        return parse_db_time(self.time)
+
