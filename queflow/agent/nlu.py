@@ -342,3 +342,11 @@ def _build_add_decision(
     )
 
 
+def infer_category(title: str) -> str:
+    lower = title.lower()
+    for cat, words in CATEGORY_KEYWORDS.items():
+        if any(w in lower for w in words):
+            return cat
+    return "general"
+
+
