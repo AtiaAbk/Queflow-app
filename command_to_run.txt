@@ -12,3 +12,10 @@
    # or:
    streamlit run quaeflow.py
 
+4. Launch the Standalone "Hey Kiuee" Desktop Assistant (Voice Wake-Word + OS Notifications + TTS):
+   python kiuee.py
+   # Floating always-on-top Desktop HUD:
+   python kiuee.py --hud
+   # Single quick command from terminal:
+   python kiuee.py --once "Hey Kiuee, what tasks are pending?"
+
