@@ -30,3 +30,7 @@ Speech-to-Text engines occasionally transcribe `"Kiuee"` slightly differently de
 - `"Hey Kiuee, clear all expired tasks"`
 - `"Clear completed tasks"`
 
+### 4. Snoozing & Rescheduling
+- `"Hey Kiuee, snooze project report by 20 minutes"`
+- `"Reschedule presentation to tomorrow at 3pm"`
+
