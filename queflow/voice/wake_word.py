@@ -70,3 +70,10 @@ def strip_wake_word(text: str) -> Tuple[bool, str]:
     return False, cleaned
 
 
+def _is_phonetic_kiuee(word: str) -> bool:
+    w = word.lower().strip()
+    if w in PHONETIC_TARGETS or w == "q":
+        return True
+    return any(difflib.SequenceMatcher(None, w, target).ratio() >= 0.74 for target in PHONETIC_TARGETS)
+
+
