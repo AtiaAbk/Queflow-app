@@ -99,3 +99,11 @@ class TaskItem:
         """Backward-compatible tuple (id, task, time, done) used by original Queflow."""
         return (self.id, self.task, self.time, int(self.done))
 
+    def to_dict(self) -> Dict[str, Any]:
+        data = asdict(self)
+        data["status"] = self.status_key()
+        data["status_label"] = self.status_label()
+        data["countdown"] = self.human_countdown()
+        return data
+
+
