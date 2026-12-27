@@ -23,3 +23,6 @@ PHONETIC_TARGETS = (
     "cueflow",
 )
 
+GREETING_PREFIXES = ("hey", "hi", "hello", "ok", "okay", "oi", "yo", "dear")
+
+
