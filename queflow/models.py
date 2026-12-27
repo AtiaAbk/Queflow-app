@@ -57,3 +57,7 @@ class TaskItem:
         ref = reference or now_local()
         return (not self.is_done) and (self.scheduled_dt >= ref)
 
+    def minutes_remaining(self, reference: Optional[datetime] = None) -> float:
+        ref = reference or now_local()
+        return (self.scheduled_dt - ref).total_seconds() / 60.0
+
