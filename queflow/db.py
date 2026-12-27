@@ -380,3 +380,27 @@ class TaskRepository:
             conn.execute(f"DELETE FROM tasks WHERE id IN ({placeholders})", ids)
         return len(ids)
 
+    def get_metrics(self, reference: Optional[datetime] = None) -> Dict[str, int | float]:
+        ref = reference or now_local()
+        tasks = self.list_tasks()
+        total = len(tasks)
+        done = sum(1 for t in tasks if t.is_done)
+        expired = sum(1 for t in tasks if t.is_expired(ref))
+        pending = sum(1 for t in tasks if t.is_pending(ref))
+        due_soon = sum(1 for t in tasks if t.is_pending(ref) and t.minutes_remaining(ref) <= 30)
+        high_priority_pending = sum(
+            1 for t in tasks if t.is_pending(ref) and t.priority in ("high", "urgent")
+        )
+        completion_rate = round((done / total) * 100.0, 1) if total > 0 else 0.0
+        return {
+            "total": total,
+            "done": done,
+            "pending": pending,
+            "expired": expired,
+            "due_soon": due_soon,
+            "high_priority_pending": high_priority_pending,
+            "completion_rate": completion_rate,
+        }
+
+    # ── Notifications & Assistant Conversation History ──
+
