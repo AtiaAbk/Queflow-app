@@ -159,7 +159,7 @@ def _render_tasks_pane(
     # Compact clean 2-row Quick Add bar (never clips Date/Time or wraps button text)
     with st.form("quick_add_form", clear_on_submit=True):
         q_name = st.text_input("New task", placeholder="Add a new task...", label_visibility="collapsed")
-        qa_d, qa_t, qa_btn = st.columns([1.6, 1.3, 1.1])
+        qa_d, qa_t, qa_btn = st.columns([1.5, 1.55, 1.05], gap="small")
         with qa_d:
             q_date = st.date_input("Date", value=ref.date(), label_visibility="collapsed")
         with qa_t:
@@ -257,7 +257,7 @@ def _render_compact_task_row(repo: TaskRepository, item: TaskItem, ref: datetime
     due_txt = item.human_countdown(ref)
     date_txt = item.scheduled_dt.strftime("%b %d, %I:%M %p").lstrip("0")
 
-    row_l, row_r = st.columns([2.75, 1.55], gap="small")
+    row_l, row_r = st.columns([2.55, 1.75], gap="small")
     with row_l:
         st.markdown(
             f"""
@@ -272,7 +272,7 @@ def _render_compact_task_row(repo: TaskRepository, item: TaskItem, ref: datetime
             unsafe_allow_html=True,
         )
     with row_r:
-        b1, b2, b3 = st.columns([1, 1.15, 1], gap="small")
+        b1, b2, b3 = st.columns([1, 1.35, 1], gap="small")
         with b1:
             if not item.is_done:
                 if st.button("✓", key=f"dn_{item.id}", help="Mark done", use_container_width=True):
@@ -301,7 +301,7 @@ def _render_kiuee_chat_pane(
     desktop_speaker: VoiceSpeaker,
 ) -> None:
     # Chat header bar
-    h_left, h_right = st.columns([2.6, 1.25], gap="small")
+    h_left, h_right = st.columns([2.35, 1.45], gap="small")
     with h_left:
         st.markdown(
             f"""

@@ -388,6 +388,23 @@ div.stFormSubmitButton > button:hover {
 }
 
 /* Subtle color-coded compact task row action buttons */
+div[class*="st-key-dn"] button,
+div[class*="st-key-sn"] button,
+div[class*="st-key-dl"] button,
+div[class*="st-key-un"] button,
+div[class*="st-key-clr_chat"] button {
+    padding: 0 2px !important;
+    min-width: 0 !important;
+}
+div[class*="st-key-dn"] button p,
+div[class*="st-key-sn"] button p,
+div[class*="st-key-dl"] button p,
+div[class*="st-key-un"] button p,
+div[class*="st-key-clr_chat"] button p {
+    white-space: nowrap !important;
+    font-size: 0.72rem !important;
+    line-height: 1 !important;
+}
 div[class*="st-key-dn"] button {
     background: linear-gradient(135deg, #10b981, #059669) !important;
     color: #ffffff !important;
@@ -396,8 +413,6 @@ div[class*="st-key-dn"] button {
 div[class*="st-key-sn"] button {
     background: rgba(245, 158, 11, 0.22) !important;
     color: #fde68a !important;
-    font-size: 0.72rem !important;
-    padding: 0.25rem 0.3rem !important;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2) !important;
 }
 div[class*="st-key-dl"] button {
@@ -408,21 +423,22 @@ div[class*="st-key-dl"] button {
 
 /* Filter pills — borderless shadows, clean blue active state (no red default!) */
 [data-testid="stPills"] button,
-[data-testid="stPills"] [role="radio"] {
+[data-testid="stPills"] [role="radio"],
+button[kind="pills"],
+button[kind="pillsActive"] {
     border: none !important;
     outline: none !important;
     background: #162547 !important;
     color: #cbd5e1 !important;
     border-radius: 999px !important;
-    padding: 0.26rem 0.62rem !important;
+    padding: 0.26rem 0.68rem !important;
     font-size: 0.72rem !important;
     font-weight: 600 !important;
     white-space: nowrap !important;
     box-shadow: 0 4px 10px rgba(3, 8, 22, 0.32) !important;
 }
 [data-testid="stPills"] button[aria-pressed="true"],
-[data-testid="stPills"] button[kind="pillsActive"],
-[data-testid="stPills"] button[data-baseweb="tag"] {
+button[kind="pillsActive"] {
     background: linear-gradient(135deg, #2563eb, #0ea5e9) !important;
     color: #ffffff !important;
     border: none !important;
