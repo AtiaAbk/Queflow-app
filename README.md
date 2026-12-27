@@ -104,3 +104,11 @@ git clone https://github.com/AtiaAbk/Queflow-app.git
 cd Queflow-app
 ```
 
+### 2. Set Up Virtual Environment & Install Dependencies
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
