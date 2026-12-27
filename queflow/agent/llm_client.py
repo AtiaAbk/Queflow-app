@@ -107,3 +107,57 @@ class KiueeLLMClient:
             return f"OpenAI ({self.config.openai_model})"
         return "Built-in Smart NLU (Zero-Latency)"
 
+    def interpret(
+        self,
+        user_text: str,
+        tasks: List[TaskItem],
+        reference: Optional[datetime] = None,
+    ) -> Optional[AgentDecision]:
+        """Query the configured LLM provider and parse structured JSON AgentDecision."""
+        mode = self.config.llm_provider.lower()
+        if mode in ("nlu", "offline"):
+            return None
+
+        ref = reference or now_local()
+        system_prompt = self._build_system_prompt(tasks, ref)
+
+        raw_json: Optional[str] = None
+        used_provider = ""
+
+        if mode in ("auto", "ollama"):
+            model = self.detect_ollama_model()
+            if model:
+                raw_json = self._call_ollama(model, system_prompt, user_text)
+                used_provider = f"ollama:{model}"
+
+        if raw_json is None and mode in ("auto", "gemini") and self.config.gemini_api_key:
+            raw_json = self._call_gemini(system_prompt, user_text)
+            used_provider = f"gemini:{self.config.gemini_model}"
+
+        if raw_json is None and mode in ("auto", "openai") and self.config.openai_api_key:
+            raw_json = self._call_openai(system_prompt, user_text)
+            used_provider = f"openai:{self.config.openai_model}"
+
+        if not raw_json:
+            return None
+
+        parsed = _extract_json_dict(raw_json)
+        if not parsed or "intent" not in parsed:
+            return None
+
+        return AgentDecision(
+            intent=str(parsed.get("intent") or "chat"),
+            reply=str(parsed.get("reply") or ""),
+            task_id=_safe_int(parsed.get("task_id")),
+            task_name=_safe_str(parsed.get("task_name")),
+            target_query=_safe_str(parsed.get("target_query")) or _safe_str(parsed.get("task_name")),
+            scheduled_time=_safe_str(parsed.get("scheduled_time")),
+            priority=str(parsed.get("priority") or "medium").lower(),
+            category=str(parsed.get("category") or "general").lower(),
+            snooze_minutes=_safe_int(parsed.get("snooze_minutes")),
+            filter_status=_safe_str(parsed.get("filter_status")),
+            bulk_scope=_safe_str(parsed.get("bulk_scope")),
+            provider=used_provider,
+            raw_input=user_text,
+        )
+
