@@ -474,3 +474,17 @@ def _render_sidebar(
         st.markdown("### 🔔 Notification Feed")
         notifs = repo.list_notifications(limit=10)
         if not notifs:
+            st.caption("No notifications emitted yet.")
+        else:
+            if st.button("Mark All Read", use_container_width=True):
+                repo.mark_notifications_read()
+                st.rerun()
+            for n in notifs:
+                unread_dot = "🟦 " if not n.is_read else ""
+                st.markdown(f"**{unread_dot}{n.title}**")
+                st.caption(f"{n.created_at} — {n.message}")
+
+        st.divider()
+        st.markdown("### 🖥️ Desktop Voice Mode")
+        st.code("python kiuee.py\npython kiuee.py --hud", language="bash")
+        st.caption("Run `kiuee.py` in terminal for background OS mic wake-word & floating HUD.")
