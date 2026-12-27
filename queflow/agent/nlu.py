@@ -17,3 +17,12 @@ PRIORITY_KEYWORDS = {
     "low": ("low priority", "low", "optional", "someday", "later priority"),
 }
 
+CATEGORY_KEYWORDS = {
+    "study": ("assignment", "lab", "labreport", "exam", "quiz", "homework", "lecture", "thesis", "study", "class", "report", "presentation"),
+    "work": ("meeting", "deploy", "client", "project", "standup", "email", "review", "sprint", "office", "deadline"),
+    "health": ("workout", "gym", "doctor", "medicine", "walk", "sleep", "water", "run", "health"),
+    "finance": ("bill", "pay", "payment", "invoice", "bank", "rent", "budget", "tax"),
+    "personal": ("call", "buy", "grocery", "groceries", "family", "clean", "shop", "shopping", "friend"),
+}
+
+
