@@ -350,3 +350,10 @@ def infer_category(title: str) -> str:
     return "general"
 
 
+def _clean_task_target(text: Optional[str]) -> str:
+    if not text:
+        return ""
+    out = re.sub(r"\s+", " ", text).strip(" \"'`,.-?!")
+    out = re.sub(r"^(?:task|named|called|titled|to|for)\s+", "", out, flags=re.I)
+    out = re.sub(r"\s+(?:task|please)$", "", out, flags=re.I)
+    return out.strip(" \"'`,.-?!")
