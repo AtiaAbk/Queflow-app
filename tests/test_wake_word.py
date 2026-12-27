@@ -15,3 +15,16 @@ def test_wake_word_only_acknowledgement():
     assert rest == ""
 
 
+def test_phonetic_stt_aliases():
+    variants = [
+        "hey queue what tasks are pending",
+        "Hey Cue delete assignment",
+        "hey kiwi mark homework done",
+        "hi kiui snooze report by 15 minutes",
+        "ok kiuee clear expired tasks",
+        "hey kyuee show summary",
+    ]
+    for phrase in variants:
+        assert detect_wake_word(phrase) is True, f"Failed wake detection for: {phrase}"
+
+
