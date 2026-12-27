@@ -99,3 +99,14 @@ def mark_done_interactive(repo: TaskRepository) -> None:
     input("Press Enter...")
 
 
+def delete_task_interactive(repo: TaskRepository) -> None:
+    view_tasks_interactive(repo, pause=False)
+    try:
+        tid = int(input("\nEnter task ID (#) to delete: ").strip().lstrip("#"))
+        removed = repo.delete_task(tid)
+        print(f"🗑 Deleted '{removed.task}'!" if removed else "❌ Task ID not found!")
+    except ValueError:
+        print("❌ Invalid task ID!")
+    input("Press Enter...")
+
+
