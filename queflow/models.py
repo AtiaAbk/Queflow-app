@@ -76,3 +76,22 @@ class TaskItem:
             return "❌ Expired"
         return "⏳ Pending"
 
+    def human_countdown(self, reference: Optional[datetime] = None) -> str:
+        """Return human-friendly relative time remaining or overdue duration."""
+        if self.is_done:
+            return "Completed"
+        mins = self.minutes_remaining(reference)
+        abs_mins = int(round(abs(mins)))
+        if abs_mins < 1:
+            return "Due right now" if mins >= 0 else "Just expired"
+        if abs_mins < 60:
+            unit = f"{abs_mins}m"
+        elif abs_mins < 1440:
+            h, m = divmod(abs_mins, 60)
+            unit = f"{h}h {m}m" if m else f"{h}h"
+        else:
+            d, rem = divmod(abs_mins, 1440)
+            h = rem // 60
+            unit = f"{d}d {h}h" if h else f"{d}d"
+        return f"Due in {unit}" if mins >= 0 else f"Overdue by {unit}"
+
