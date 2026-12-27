@@ -343,3 +343,11 @@ class TaskRepository:
         new_dt = base + timedelta(minutes=max(1, int(minutes)))
         return self.update_task(task_id, task_time=new_dt)
 
+    def set_reminded_stage(self, task_id: int, stage: str) -> None:
+        stamp = now_local().strftime(DATETIME_FMT)
+        with self._connect() as conn:
+            conn.execute(
+                "UPDATE tasks SET reminded_stage = ?, updated_at = ? WHERE id = ?",
+                (stage, stamp, int(task_id)),
+            )
+
