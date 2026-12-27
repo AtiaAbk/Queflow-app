@@ -51,3 +51,13 @@ class DesktopVoiceListener:
         except Exception as exc:
             return False, str(exc)
 
+    def calibrate(self, duration: float = 0.6) -> bool:
+        if self._sr is None or self._recognizer is None:
+            return False
+        try:
+            with self._sr.Microphone() as source:
+                self._recognizer.adjust_for_ambient_noise(source, duration=duration)
+            return True
+        except Exception:
+            return False
+
