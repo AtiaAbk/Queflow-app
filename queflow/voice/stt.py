@@ -61,3 +61,22 @@ class DesktopVoiceListener:
         except Exception:
             return False
 
+    def listen_once(self, timeout: float = 5.0) -> TranscriptResult:
+        """Listen for a single spoken phrase from the default microphone."""
+        if self._sr is None or self._recognizer is None:
+            return TranscriptResult(ok=False, error="SpeechRecognition unavailable.")
+        try:
+            with self._sr.Microphone() as source:
+                audio = self._recognizer.listen(
+                    source,
+                    timeout=timeout,
+                    phrase_time_limit=self.phrase_time_limit,
+                )
+            transcript = self._recognizer.recognize_google(audio, language=self.language)
+            return TranscriptResult(ok=True, text=transcript.strip())
+        except Exception as exc:
+            err_name = type(exc).__name__
+            if err_name in ("WaitTimeoutError", "UnknownValueError"):
+                return TranscriptResult(ok=False, error=err_name)
+            return TranscriptResult(ok=False, error=f"{err_name}: {exc}")
+
