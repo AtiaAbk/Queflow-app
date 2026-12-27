@@ -54,3 +54,19 @@ def test_voice_wake_add_complete_and_delete_flow(tmp_path: Path):
     assert len(repo.list_tasks()) == 0
 
 
+def test_banglish_add_done_and_remove_commands(tmp_path: Path):
+    agent, repo = _make_agent(tmp_path)
+
+    r1 = agent.handle_command("Hey Kiuee assignment ajke rat 9 tay add koro", reference=REF)
+    assert r1 is not None and r1.intent == "add_task"
+    assert len(repo.list_tasks()) == 1
+
+    r2 = agent.handle_command("assignment done koro", reference=REF)
+    assert r2 is not None and r2.intent == "complete_task"
+    assert repo.list_tasks()[0].is_done is True
+
+    r3 = agent.handle_command("assignment delete koro", reference=REF)
+    assert r3 is not None and r3.intent == "delete_task"
+    assert len(repo.list_tasks()) == 0
+
+
