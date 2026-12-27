@@ -17,3 +17,12 @@ from queflow.voice.wake_word import strip_wake_word
 class KiueeAgent:
     """High-level conversational & action-taking AI agent for Queflow."""
 
+    def __init__(
+        self,
+        repo: Optional[TaskRepository] = None,
+        config: Optional[KiueeConfig] = None,
+    ) -> None:
+        self.config = config or load_config()
+        self.repo = repo or TaskRepository(self.config.db_path)
+        self.llm = KiueeLLMClient(self.config)
+
