@@ -17,3 +17,8 @@ env/
 .DS_Store
 Thumbs.db
 
+# Pytest & coverage caches
+.pytest_cache/
+.coverage
+htmlcov/
+
