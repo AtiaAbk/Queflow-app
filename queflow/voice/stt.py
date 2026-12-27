@@ -13,3 +13,6 @@ class TranscriptResult:
     error: str = ""
 
 
+class DesktopVoiceListener:
+    """Captures microphone audio and transcribes speech for 'Hey Kiuee' desktop mode."""
+
