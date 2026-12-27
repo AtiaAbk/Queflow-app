@@ -17,3 +17,8 @@ from queflow.models import DATETIME_FMT, NotificationRecord, TaskItem, now_local
 class TaskRepository:
     """Thread-safe SQLite repository backward-compatible with legacy tasks.db."""
 
+    def __init__(self, db_path: str | Path = DEFAULT_DB_PATH) -> None:
+        self.db_path = str(db_path)
+        self._lock = threading.RLock()
+        self.ensure_schema()
+
