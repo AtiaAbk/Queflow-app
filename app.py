@@ -40,3 +40,8 @@ def mark_done(task_id: int) -> None:
     _DEFAULT_REPO.mark_done(task_id)
 
 
+def delete_task(task_id: int) -> None:
+    """Delete a task by ID."""
+    _DEFAULT_REPO.delete_task(task_id)
+
+
