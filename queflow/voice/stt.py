@@ -29,3 +29,15 @@ class DesktopVoiceListener:
         self._recognizer = None
         self._load_backend()
 
+    def _load_backend(self) -> None:
+        try:
+            import speech_recognition as sr
+
+            self._sr = sr
+            self._recognizer = sr.Recognizer()
+            self._recognizer.pause_threshold = self.pause_threshold
+            self._recognizer.dynamic_energy_threshold = True
+        except Exception:
+            self._sr = None
+            self._recognizer = None
+
