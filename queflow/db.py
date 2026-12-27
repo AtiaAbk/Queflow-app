@@ -168,3 +168,8 @@ class TaskRepository:
             raise RuntimeError("Failed to retrieve newly created task.")
         return created
 
+    def get_task_by_id(self, task_id: int) -> Optional[TaskItem]:
+        with self._connect() as conn:
+            row = conn.execute("SELECT * FROM tasks WHERE id = ?", (int(task_id),)).fetchone()
+            return self._row_to_task(row) if row else None
+
