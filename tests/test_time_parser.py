@@ -8,3 +8,14 @@ from queflow.agent.time_parser import extract_natural_datetime
 REF = datetime(2026, 12, 28, 10, 0, 0)
 
 
+def test_relative_minutes_and_hours():
+    dt1, clean1, matched1 = extract_natural_datetime("submit quiz in 30 minutes", reference=REF)
+    assert matched1 is True
+    assert dt1 == datetime(2026, 12, 28, 10, 30, 0)
+    assert "submit quiz" in clean1
+
+    dt2, _, matched2 = extract_natural_datetime("call mentor 2 ghonta por", reference=REF)
+    assert matched2 is True
+    assert dt2 == datetime(2026, 12, 28, 12, 0, 0)
+
+
