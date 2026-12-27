@@ -61,3 +61,10 @@ class TaskItem:
         ref = reference or now_local()
         return (self.scheduled_dt - ref).total_seconds() / 60.0
 
+    def status_key(self, reference: Optional[datetime] = None) -> str:
+        if self.is_done:
+            return "done"
+        if self.is_expired(reference):
+            return "expired"
+        return "pending"
+
