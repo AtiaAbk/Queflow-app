@@ -82,3 +82,31 @@ def render_queflow_app(db_path: Optional[str] = None) -> None:
         <div class="app-header">
             <div class="header-top">
                 <div class="app-title">⚡ <span>Queflow</span> AI</div>
+                <div class="ai-pill">🟢 Kiuee Active • {provider_badge}</div>
+            </div>
+            <div class="app-tagline">
+                Deadline-aware task manager with voice wake-word (<strong>"Hey Kiuee"</strong>), smart NLU/LLM commands &amp; desktop reminders.
+            </div>
+            <div class="meta-bar">
+                <div class="current-time">🕒 {ref.strftime("%B %d, %Y  —  %I:%M %p")}</div>
+                <div class="wake-hint">🎙️ Say "Hey Kiuee, add assignment tomorrow at 5pm"</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    # ── LIVE PENDING TASK & REMINDER ALERT BANNER ──
+    pending_tasks = repo.list_tasks(status="pending")
+    if pending_tasks:
+        next_due = pending_tasks[0]
+        due_soon_count = int(metrics["due_soon"])
+        urgency_note = (
+            f" • <strong>{due_soon_count} due within 30 mins!</strong>"
+            if due_soon_count > 0
+            else ""
+        )
+        st.markdown(
+            f"""
+            <div class="reminder-banner">
+                🔔 <strong>Kiuee Reminder:</strong> You have <strong>{len(pending_tasks)} pending task{'s' if len(pending_tasks) != 1 else ''}</strong>{urgency_note}<br/>
