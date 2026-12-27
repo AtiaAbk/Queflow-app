@@ -68,3 +68,23 @@ def add_task_interactive(repo: TaskRepository) -> None:
     input("Press Enter...")
 
 
+def view_tasks_interactive(repo: TaskRepository, pause: bool = True) -> None:
+    show_header(repo)
+    items = repo.list_tasks()
+    if not items:
+        print("No tasks available.\n")
+        if pause:
+            input("Press Enter...")
+        return
+
+    print("SCHEDULED TASKS:\n")
+    ref = get_current_time()
+    for item in items:
+        print(
+            f"  #{item.id:<3} | {item.task:<26} | {item.time} | "
+            f"{item.priority.upper():<6} | {item.status_label(ref)} ({item.human_countdown(ref)})"
+        )
+    if pause:
+        input("\nPress Enter...")
+
+
