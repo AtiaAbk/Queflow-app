@@ -17,3 +17,6 @@ def _escape_applescript(value: str) -> str:
     return value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ")
 
 
+class DesktopNotifier:
+    """Sends native OS notifications (macOS, Linux, Windows), logs to SQLite, and speaks alerts."""
+
