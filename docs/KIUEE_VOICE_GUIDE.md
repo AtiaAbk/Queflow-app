@@ -10,3 +10,5 @@ Speech-to-Text engines occasionally transcribe `"Kiuee"` slightly differently de
 - `"Hey Queue"` / `"Hey Cue"` / `"Hey Quee"` / `"Hey Kiui"` / `"Hey Kiwi"`
 - `"Hey Queflow"` / `"Hey Cueflow"`
 
+## Example Commands (English & Banglish)
+
