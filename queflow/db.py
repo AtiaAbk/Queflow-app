@@ -260,3 +260,12 @@ class TaskRepository:
         best_score, best_task = scored[0]
         return best_task if best_score >= 0.48 else None
 
+    def mark_done(self, task_id: int, done: bool = True) -> Optional[TaskItem]:
+        stamp = now_local().strftime(DATETIME_FMT)
+        with self._connect() as conn:
+            conn.execute(
+                "UPDATE tasks SET done = ?, updated_at = ? WHERE id = ?",
+                (1 if done else 0, stamp, int(task_id)),
+            )
+        return self.get_task_by_id(task_id)
+
