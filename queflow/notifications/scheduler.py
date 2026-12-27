@@ -12,3 +12,11 @@ from queflow.models import NotificationRecord, TaskItem, now_local
 from queflow.notifications.notifier import DesktopNotifier
 
 
+STAGE_RANK = {
+    "": 0,
+    "upcoming": 1,
+    "imminent": 2,
+    "expired": 3,
+}
+
+
