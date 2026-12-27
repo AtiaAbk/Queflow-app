@@ -143,3 +143,17 @@ class ReminderDaemon:
     def is_running(self) -> bool:
         return bool(self._thread and self._thread.is_alive() and not self._stop_event.is_set())
 
+    def _loop(self) -> None:
+        poll = max(5, int(self.config.daemon_poll_seconds))
+        while not self._stop_event.is_set():
+            try:
+                self.check_once(include_pending_digest=True, os_alert=True)
+            except Exception:
+                pass
+            self._stop_event.wait(poll)
+
+
+_SINGLETON_DAEMONS: Dict[str, ReminderDaemon] = {}
+_SINGLETON_LOCK = threading.Lock()
+
+
