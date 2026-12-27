@@ -14,3 +14,7 @@ from queflow.models import DATETIME_FMT, now_local
 from queflow.notifications.scheduler import ReminderDaemon
 
 
+def get_current_time() -> datetime:
+    return now_local()
+
+
