@@ -88,3 +88,14 @@ def view_tasks_interactive(repo: TaskRepository, pause: bool = True) -> None:
         input("\nPress Enter...")
 
 
+def mark_done_interactive(repo: TaskRepository) -> None:
+    view_tasks_interactive(repo, pause=False)
+    try:
+        tid = int(input("\nEnter task ID (#) to mark done: ").strip().lstrip("#"))
+        updated = repo.mark_done(tid)
+        print(f"✅ Marked '{updated.task}' as Done!" if updated else "❌ Task ID not found!")
+    except ValueError:
+        print("❌ Invalid task ID!")
+    input("Press Enter...")
+
+
