@@ -13,3 +13,7 @@ env/
 .env
 .env.local
 
+# macOS / OS metadata
+.DS_Store
+Thumbs.db
+
