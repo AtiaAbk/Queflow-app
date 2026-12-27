@@ -46,3 +46,25 @@ def show_header(repo: TaskRepository) -> None:
     print("==============================================================\n")
 
 
+def add_task_interactive(repo: TaskRepository) -> None:
+    show_header(repo)
+    name = input("Enter task name: ").strip()
+    date_s = input("Enter date (YYYY-MM-DD or DD/MM/YYYY): ").strip()
+    time_s = input("Enter time (HH:MM or HH:MM AM/PM): ").strip()
+    prio = input("Priority [low/medium/high/urgent] (default medium): ").strip() or "medium"
+
+    dt = parse_datetime(date_s, time_s)
+    if not dt:
+        print("❌ Invalid date/time format!")
+        input("Press Enter...")
+        return
+    if dt < get_current_time():
+        print("❌ Date/Time has already passed!")
+        input("Press Enter...")
+        return
+
+    created = repo.add_task(name=name, task_time=dt.strftime(DATETIME_FMT), priority=prio)
+    print(f"✅ Task #{created.id} '{created.task}' added successfully!")
+    input("Press Enter...")
+
+
