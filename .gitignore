@@ -9,3 +9,7 @@ venv/
 ENV/
 env/
 
+# Environment secrets
+.env
+.env.local
+
