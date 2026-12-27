@@ -15,12 +15,13 @@ html, body, [class*="css"], .stApp {
 }
 
 .block-container {
-    padding: 1.25rem 1.8rem 2rem 1.8rem !important;
+    padding: 2.5rem 1.35rem 1.8rem 1.35rem !important;
     max-width: 1180px !important;
 }
 
 #MainMenu { visibility: hidden; }
 footer { visibility: hidden; }
+[data-testid="stAppDeployButton"] { display: none !important; }
 header[data-testid="stHeader"] {
     background: transparent !important;
     height: 2.2rem !important;
@@ -355,9 +356,10 @@ div.stButton > button,
     border: none !important;
     border-radius: 10px !important;
     font-weight: 600 !important;
-    font-size: 0.78rem !important;
+    font-size: 0.76rem !important;
     min-height: 36px !important;
-    padding: 0.32rem 0.65rem !important;
+    padding: 0.3rem 0.45rem !important;
+    white-space: nowrap !important;
     box-shadow: 0 4px 12px rgba(3, 9, 24, 0.35) !important;
     transition: transform 0.14s ease, filter 0.14s ease !important;
 }
@@ -374,8 +376,10 @@ div.stFormSubmitButton > button {
     border: none !important;
     border-radius: 10px !important;
     font-weight: 700 !important;
-    font-size: 0.8rem !important;
+    font-size: 0.78rem !important;
     min-height: 38px !important;
+    padding: 0.3rem 0.65rem !important;
+    white-space: nowrap !important;
     box-shadow: 0 6px 16px rgba(14, 165, 233, 0.32) !important;
 }
 div.stFormSubmitButton > button:hover {
@@ -390,40 +394,64 @@ div[class*="st-key-dn"] button {
     box-shadow: 0 4px 12px rgba(16, 185, 129, 0.32) !important;
 }
 div[class*="st-key-sn"] button {
-    background: rgba(245, 158, 11, 0.2) !important;
+    background: rgba(245, 158, 11, 0.22) !important;
     color: #fde68a !important;
+    font-size: 0.72rem !important;
+    padding: 0.25rem 0.3rem !important;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2) !important;
 }
 div[class*="st-key-dl"] button {
-    background: rgba(244, 63, 94, 0.2) !important;
+    background: rgba(244, 63, 94, 0.22) !important;
     color: #fda4af !important;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2) !important;
 }
 
-/* Filter pills (borderless shadows) */
-[data-testid="stPills"] button {
+/* Filter pills — borderless shadows, clean blue active state (no red default!) */
+[data-testid="stPills"] button,
+[data-testid="stPills"] [role="radio"] {
     border: none !important;
+    outline: none !important;
     background: #162547 !important;
     color: #cbd5e1 !important;
     border-radius: 999px !important;
-    padding: 0.28rem 0.8rem !important;
-    font-size: 0.76rem !important;
+    padding: 0.26rem 0.62rem !important;
+    font-size: 0.72rem !important;
     font-weight: 600 !important;
+    white-space: nowrap !important;
     box-shadow: 0 4px 10px rgba(3, 8, 22, 0.32) !important;
 }
-[data-testid="stPills"] button[aria-pressed="true"] {
+[data-testid="stPills"] button[aria-pressed="true"],
+[data-testid="stPills"] button[kind="pillsActive"],
+[data-testid="stPills"] button[data-baseweb="tag"] {
     background: linear-gradient(135deg, #2563eb, #0ea5e9) !important;
     color: #ffffff !important;
+    border: none !important;
     box-shadow: 0 6px 14px rgba(14, 165, 233, 0.38) !important;
 }
 
-/* Scrollable chat panel subtle styling */
-div[data-testid="stVerticalBlockBorderWrapper"] {
-    border: none !important;
+/* Replace default Streamlit red tab underline with soothing cyan */
+button[data-baseweb="tab"][aria-selected="true"] {
+    color: #7dd3fc !important;
+}
+div[data-baseweb="tab-highlight"] {
+    background-color: #38bdf8 !important;
+}
+div[data-baseweb="tab-border"] {
+    background-color: rgba(148, 163, 184, 0.14) !important;
+}
+
+/* Scrollable chat panel — soft inset navy surface, ZERO border lines */
+[data-testid="stVerticalBlock"][style*="border"],
+div[data-testid="stVerticalBlockBorderWrapper"],
+div[data-testid="stLayoutWrapper"] > div {
+    border-color: transparent !important;
+}
+.st-key-chat_scroll_box {
     background: #111d38 !important;
+    border: none !important;
     border-radius: 16px !important;
     padding: 10px 12px !important;
-    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.28) !important;
+    box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.32) !important;
 }
 
 /* Sidebar */

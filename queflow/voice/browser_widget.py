@@ -163,9 +163,9 @@ def build_kiuee_voice_bridge_html(
       </svg>
     </button>
     <div class="wave"><span></span><span></span><span></span><span></span></div>
-    <div id="statusTxt" class="status-txt">Press <span class="kbd">Space</span> to talk</div>
+    <div id="statusTxt" class="status-txt"><span class="kbd">Space</span> Talk</div>
   </div>
-  <button id="wakeBtn" class="wake-btn" type="button" title="Toggle Hey Kiuee wake word">Wake: Off</button>
+  <button id="wakeBtn" class="wake-btn" type="button" title="Toggle Hey Kiuee wake word">Wake</button>
 </div>
 
 <script>
@@ -508,16 +508,16 @@ def build_kiuee_voice_bridge_html(
     }} else if (mode === 'armed' || state.wakeMode) {{
       vbar.className = 'vbar armed';
       micBtn.className = 'mic-btn';
-      statusTxt.innerHTML = 'Say <strong>"Hey Kiuee"</strong> or <span class="kbd">Space</span>';
+      statusTxt.innerHTML = '<strong>Hey Kiuee</strong>';
     }} else {{
       vbar.className = 'vbar';
       micBtn.className = 'mic-btn';
       statusTxt.innerHTML = SpeechRec
-        ? 'Press <span class="kbd">Space</span> to talk'
-        : 'Voice unavailable in browser';
+        ? '<span class="kbd">Space</span> Talk'
+        : 'Type below';
     }}
     wakeBtn.className = 'wake-btn' + (state.wakeMode ? ' on' : '');
-    wakeBtn.textContent = state.wakeMode ? 'Wake: On' : 'Wake: Off';
+    wakeBtn.textContent = state.wakeMode ? 'Wake: On' : 'Wake';
   }}
   state.uiSync = syncUi;
   syncUi(state.listening ? 'listening' : (state.wakeMode ? 'armed' : 'idle'), state.transcript);

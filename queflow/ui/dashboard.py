@@ -156,17 +156,16 @@ def _render_tasks_pane(
             unsafe_allow_html=True,
         )
 
-    # Compact inline Quick Add bar
+    # Compact clean 2-row Quick Add bar (never clips Date/Time or wraps button text)
     with st.form("quick_add_form", clear_on_submit=True):
-        qa1, qa2, qa3, qa4 = st.columns([2.5, 1.25, 1.05, 0.72])
-        with qa1:
-            q_name = st.text_input("New task", placeholder="Add a new task...", label_visibility="collapsed")
-        with qa2:
+        q_name = st.text_input("New task", placeholder="Add a new task...", label_visibility="collapsed")
+        qa_d, qa_t, qa_btn = st.columns([1.6, 1.3, 1.1])
+        with qa_d:
             q_date = st.date_input("Date", value=ref.date(), label_visibility="collapsed")
-        with qa3:
+        with qa_t:
             default_time = (ref + timedelta(hours=1)).replace(second=0, microsecond=0).time()
             q_time = st.time_input("Time", value=default_time, step=timedelta(minutes=5), label_visibility="collapsed")
-        with qa4:
+        with qa_btn:
             q_submit = st.form_submit_button("+ Add", use_container_width=True)
 
         if q_submit:
@@ -184,20 +183,17 @@ def _render_tasks_pane(
     tab_tasks, tab_stats = st.tabs(["Tasks", "Analytics"])
 
     with tab_tasks:
-        f1, f2 = st.columns([2.6, 1.5])
-        with f1:
-            view_filter = st.pills(
-                "Filter",
-                options=["All", "Pending", "Done", "Expired"],
-                default="All",
-                label_visibility="collapsed",
-            )
-        with f2:
-            search_q = st.text_input(
-                "Search",
-                placeholder="Search...",
-                label_visibility="collapsed",
-            )
+        view_filter = st.pills(
+            "Filter",
+            options=["All", "Pending", "Done", "Expired"],
+            default="All",
+            label_visibility="collapsed",
+        )
+        search_q = st.text_input(
+            "Search",
+            placeholder="Search tasks...",
+            label_visibility="collapsed",
+        )
 
         status_map = {
             "All": "all",
@@ -261,7 +257,7 @@ def _render_compact_task_row(repo: TaskRepository, item: TaskItem, ref: datetime
     due_txt = item.human_countdown(ref)
     date_txt = item.scheduled_dt.strftime("%b %d, %I:%M %p").lstrip("0")
 
-    row_l, row_r = st.columns([3.55, 1.45])
+    row_l, row_r = st.columns([2.75, 1.55], gap="small")
     with row_l:
         st.markdown(
             f"""
@@ -276,7 +272,7 @@ def _render_compact_task_row(repo: TaskRepository, item: TaskItem, ref: datetime
             unsafe_allow_html=True,
         )
     with row_r:
-        b1, b2, b3 = st.columns(3)
+        b1, b2, b3 = st.columns([1, 1.15, 1], gap="small")
         with b1:
             if not item.is_done:
                 if st.button("✓", key=f"dn_{item.id}", help="Mark done", use_container_width=True):
@@ -305,7 +301,7 @@ def _render_kiuee_chat_pane(
     desktop_speaker: VoiceSpeaker,
 ) -> None:
     # Chat header bar
-    h_left, h_right = st.columns([3.5, 1.0])
+    h_left, h_right = st.columns([2.6, 1.25], gap="small")
     with h_left:
         st.markdown(
             f"""
@@ -314,7 +310,7 @@ def _render_kiuee_chat_pane(
                     <span class="qf-avatar">{SVG_CHAT_AVATAR}</span>
                     <div>
                         <div class="qf-chat-name">Kiuee</div>
-                        <div class="qf-chat-sub">Voice &amp; text assistant</div>
+                        <div class="qf-chat-sub">Voice &amp; chat</div>
                     </div>
                 </div>
                 <span class="qf-dot"></span>
@@ -327,12 +323,12 @@ def _render_kiuee_chat_pane(
             repo.clear_assistant_logs()
             st.rerun()
 
-    # Scrollable conversation history
+    # Scrollable conversation history (borderless shadow-inset surface)
     logs = repo.list_assistant_logs(limit=30)
     latest_id = int(logs[-1]["id"]) if logs else 0
     latest_reply = str(logs[-1]["assistant_reply"]) if logs else ""
 
-    with st.container(height=360, border=True):
+    with st.container(height=360, border=False, key="chat_scroll_box"):
         if not logs:
             st.markdown(
                 '<div class="qf-chat-empty"><span>Press <strong>Space</strong> and talk, or type below.</span></div>',
@@ -359,9 +355,9 @@ def _render_kiuee_chat_pane(
         height=52,
     )
 
-    # Chat message composer
+    # Chat message composer (clean horizontal Send button)
     with st.form("kiuee_chat_form", clear_on_submit=True):
-        c_in, c_btn = st.columns([3.8, 1.0])
+        c_in, c_btn = st.columns([2.7, 1.3], gap="small")
         with c_in:
             user_msg = st.text_input(
                 "Message Kiuee",
