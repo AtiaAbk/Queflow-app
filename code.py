@@ -18,3 +18,19 @@ def get_current_time() -> datetime:
     return now_local()
 
 
+def parse_datetime(date_str: str, time_str: str) -> Optional[datetime]:
+    formats = (
+        "%Y-%m-%d %H:%M",
+        "%d/%m/%Y %H:%M",
+        "%Y-%m-%d %I:%M %p",
+        "%d/%m/%Y %I:%M %p",
+    )
+    combined = f"{date_str.strip()} {time_str.strip()}"
+    for fmt in formats:
+        try:
+            return datetime.strptime(combined, fmt)
+        except ValueError:
+            continue
+    return None
+
+
