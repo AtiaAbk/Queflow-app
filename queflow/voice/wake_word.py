@@ -26,3 +26,9 @@ PHONETIC_TARGETS = (
 GREETING_PREFIXES = ("hey", "hi", "hello", "ok", "okay", "oi", "yo", "dear")
 
 
+def detect_wake_word(text: str) -> bool:
+    """Return True if utterance starts with or contains the 'Hey Kiuee' wake phrase."""
+    hit, _ = strip_wake_word(text)
+    return hit
+
+
