@@ -146,3 +146,27 @@ pytest -v
 
 ---
 
+## 📂 Project Structure
+
+```text
+Queflow-app/
+├── app.py                          # Main Streamlit AI Dashboard entrypoint
+├── quaeflow.py                     # Streamlit launcher alias
+├── kiuee.py                        # Standalone "Hey Kiuee" Desktop Assistant & HUD
+├── code.py                         # Interactive terminal CLI with Kiuee AI support
+├── tasks.db                        # Embedded SQLite database (auto-migrated)
+├── requirements.txt                # Python dependencies
+├── .env.example                    # Optional LLM, Voice & Reminder configuration
+├── assets/portfolio/               # Official project screenshots & architecture SVGs
+├── docs/                           # Voice command guide & system architecture docs
+├── queflow/                        # Core modular Python package
+│   ├── agent/                      # NLU, Banglish/English time parser, Ollama/LLM client
+│   ├── voice/                      # "Hey Kiuee" wake-word detector, TTS, STT, Browser Orb
+│   ├── notifications/              # OS desktop notifier & background ReminderDaemon
+│   ├── desktop/                    # Desktop assistant loop & floating Tkinter HUD
+│   └── ui/                         # Streamlit styles & interactive dashboard
+└── tests/                          # Automated pytest unit & integration tests
+```
+
+---
+
