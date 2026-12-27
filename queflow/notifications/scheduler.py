@@ -136,3 +136,6 @@ class ReminderDaemon:
         self._thread = threading.Thread(target=self._loop, daemon=True, name="KiueeReminderDaemon")
         self._thread.start()
 
+    def stop(self) -> None:
+        self._stop_event.set()
+
