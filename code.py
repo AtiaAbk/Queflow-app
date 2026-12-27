@@ -120,3 +120,48 @@ def ask_kiuee_interactive(agent: KiueeAgent) -> None:
     input("\nPress Enter...")
 
 
+def run_cli() -> None:
+    cfg = load_config()
+    repo = TaskRepository(cfg.db_path)
+    agent = KiueeAgent(repo=repo, config=cfg)
+    daemon = ReminderDaemon(repo=repo, config=cfg)
+    daemon.start()
+
+    try:
+        while True:
+            show_header(repo)
+            print("1. Add Task")
+            print("2. View Tasks")
+            print("3. Mark Task Done")
+            print("4. Delete Task")
+            print('5. Ask Kiuee AI ("Hey Kiuee ...")')
+            print("6. Trigger Pending Reminder Check")
+            print("7. Exit")
+
+            choice = input("\nChoose option: ").strip()
+            if choice == "1":
+                add_task_interactive(repo)
+            elif choice == "2":
+                view_tasks_interactive(repo)
+            elif choice == "3":
+                mark_done_interactive(repo)
+            elif choice == "4":
+                delete_task_interactive(repo)
+            elif choice == "5":
+                ask_kiuee_interactive(agent)
+            elif choice == "6":
+                alerts = daemon.check_once(include_pending_digest=True, os_alert=True)
+                print(f"\n🔔 Dispatched {len(alerts)} reminder notification(s).")
+                time.sleep(1.5)
+            elif choice == "7":
+                print("Closing Queflow CLI...")
+                break
+            else:
+                print("Invalid choice!")
+                time.sleep(0.8)
+    except KeyboardInterrupt:
+        print("\nProgram closed safely.")
+    finally:
+        daemon.stop()
+
+
