@@ -54,3 +54,31 @@ def build_kiuee_voice_orb_html(
   .orb.awake {{
     animation: pulseActive 0.85s infinite;
     background: radial-gradient(circle at 30% 30%, #34d399, #10b981 60%, #065f46);
+    box-shadow: 0 0 24px rgba(16, 185, 129, 0.85);
+  }}
+  @keyframes pulseWake {{
+    0%, 100% {{ transform: scale(1); box-shadow: 0 0 14px rgba(56,189,248,0.5); }}
+    50% {{ transform: scale(1.07); box-shadow: 0 0 24px rgba(99,102,241,0.85); }}
+  }}
+  @keyframes pulseActive {{
+    0%, 100% {{ transform: scale(1.03); }}
+    50% {{ transform: scale(1.13); }}
+  }}
+  .status-box {{ min-width: 0; flex: 1; }}
+  .status-title {{
+    font-size: 0.86rem; font-weight: 700; color: #f8fafc;
+    display: flex; align-items: center; gap: 7px;
+  }}
+  .badge {{
+    font-size: 0.66rem; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+    background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35);
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }}
+  .badge.awake {{
+    background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border-color: rgba(16,185,129,0.45);
+  }}
+  .transcript {{
+    font-size: 0.76rem; color: #93c5fd; margin-top: 3px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }}
+  .controls {{ display: flex; align-items: center; gap: 8px; flex-shrink: 0; }}
