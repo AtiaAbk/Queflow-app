@@ -334,3 +334,31 @@ def render_queflow_app(db_path: Optional[str] = None) -> None:
 
     st.divider()
 
+    # ── OVERVIEW KPI CARDS ──
+    total = int(metrics["total"])
+    done_cnt = int(metrics["done"])
+    pending_cnt = int(metrics["pending"])
+    expired_cnt = int(metrics["expired"])
+
+    st.markdown('<div class="section-header">📊 Overview &amp; Productivity Pulse</div>', unsafe_allow_html=True)
+    st.markdown(
+        f"""
+        <div class="metric-grid">
+            <div class="metric-card mc-total">
+                <span class="metric-icon">📋</span>
+                <p class="metric-label">Total</p>
+                <p class="metric-value">{total}</p>
+            </div>
+            <div class="metric-card mc-done">
+                <span class="metric-icon">✅</span>
+                <p class="metric-label">Done</p>
+                <p class="metric-value">{done_cnt}</p>
+            </div>
+            <div class="metric-card mc-pending">
+                <span class="metric-icon">⏳</span>
+                <p class="metric-label">Pending</p>
+                <p class="metric-value">{pending_cnt}</p>
+            </div>
+            <div class="metric-card mc-expired">
+                <span class="metric-icon">❌</span>
+                <p class="metric-label">Expired</p>
