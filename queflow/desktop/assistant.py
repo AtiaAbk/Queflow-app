@@ -52,3 +52,11 @@ class KiueeDesktopAssistant:
         self._stop_flag = False
         self._awake_until: float = 0.0
 
+    def execute_once(self, command: str, speak: bool = True) -> str:
+        """Execute a single command string via Kiuee and optionally speak the response."""
+        decision = self.agent.handle_command(command, source="desktop_cli", require_wake_word=False)
+        reply = decision.reply if decision else "No command provided."
+        if speak and self.config.tts_enabled:
+            self.speaker.speak(reply, block=True)
+        return reply
+
