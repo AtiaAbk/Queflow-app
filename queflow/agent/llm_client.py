@@ -262,3 +262,12 @@ def _extract_json_dict(raw: str) -> Optional[Dict[str, Any]]:
     return None
 
 
+def _safe_int(val: Any) -> Optional[int]:
+    if val is None or val == "":
+        return None
+    try:
+        return int(val)
+    except (TypeError, ValueError):
+        return None
+
+
