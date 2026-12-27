@@ -14,3 +14,24 @@ DEFAULT_DB_PATH = BASE_DIR / "tasks.db"
 PRIORITIES: Tuple[str, ...] = ("low", "medium", "high", "urgent")
 CATEGORIES: Tuple[str, ...] = ("general", "study", "work", "personal", "health", "finance")
 
+WAKE_WORD_ALIASES: Tuple[str, ...] = (
+    "hey kiuee",
+    "hi kiuee",
+    "hello kiuee",
+    "ok kiuee",
+    "okay kiuee",
+    "oi kiuee",
+    "kiuee",
+    "hey queue",
+    "hey cue",
+    "hey quee",
+    "hey kiui",
+    "hey kiwi",
+    "hey q",
+    "hey cueflow",
+    "hey queflow",
+    "cueflow assistant",
+    "queflow assistant",
+)
+
+
