@@ -306,3 +306,31 @@ def render_queflow_app(db_path: Optional[str] = None) -> None:
                             <span class="badge-cat">#{html.escape(item.category)}</span>
                         </div>
                         <p class="task-time">🕐 {item.time} • <strong>{item.human_countdown(ref)}</strong> • 🔔 {item.reminder_minutes}m alert</p>
+                        {notes_html}
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+            with col_right:
+                st.markdown(
+                    f'<p class="{status_class}" style="margin:0.45rem 0 0.35rem 0; font-size:0.88rem;">{status_str}</p>',
+                    unsafe_allow_html=True,
+                )
+                act1, act2, act3 = st.columns(3)
+                with act1:
+                    if not item.is_done:
+                        if st.button("✔️", key=f"done_{item.id}", help="Mark Done", use_container_width=True):
+                            repo.mark_done(item.id)
+                            st.rerun()
+                with act2:
+                    if not item.is_done:
+                        if st.button("⏰", key=f"snz_{item.id}", help="Snooze +15m", use_container_width=True):
+                            repo.snooze_task(item.id, minutes=15)
+                            st.rerun()
+                with act3:
+                    if st.button("🗑", key=f"del_{item.id}", help="Delete Task", use_container_width=True):
+                        repo.delete_task(item.id)
+                        st.rerun()
+
+    st.divider()
+
