@@ -81,3 +81,9 @@ class KiueeConfig:
     pending_digest_minutes: int = int(os.getenv("KIUEE_PENDING_DIGEST_MIN", "30"))
 
 
+def load_config(db_path: str | None = None) -> KiueeConfig:
+    """Load Kiuee configuration with optional DB path override."""
+    cfg = KiueeConfig()
+    if db_path:
+        cfg.db_path = db_path
+    return cfg
