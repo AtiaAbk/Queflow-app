@@ -11,3 +11,9 @@ from queflow.models import DATETIME_FMT, AgentDecision, now_local
 from queflow.voice.wake_word import strip_wake_word
 
 
+PRIORITY_KEYWORDS = {
+    "urgent": ("urgent", "critical", "asap", "emergency", "khub joruri", "joruri"),
+    "high": ("high priority", "high", "important", "priority high", "important task"),
+    "low": ("low priority", "low", "optional", "someday", "later priority"),
+}
+
