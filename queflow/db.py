@@ -359,3 +359,24 @@ class TaskRepository:
             conn.execute("DELETE FROM tasks WHERE id = ?", (int(task_id),))
         return existing
 
+    def bulk_delete(self, scope: str, reference: Optional[datetime] = None) -> int:
+        """Delete tasks in bulk by scope: 'done', 'expired', or 'all'."""
+        scope_key = scope.lower().strip()
+        tasks = self.list_tasks()
+        ref = reference or now_local()
+        if scope_key in ("done", "completed"):
+            ids = [t.id for t in tasks if t.is_done]
+        elif scope_key in ("expired", "overdue"):
+            ids = [t.id for t in tasks if t.is_expired(ref)]
+        elif scope_key == "all":
+            ids = [t.id for t in tasks]
+        else:
+            return 0
+
+        if not ids:
+            return 0
+        placeholders = ",".join("?" for _ in ids)
+        with self._connect() as conn:
+            conn.execute(f"DELETE FROM tasks WHERE id IN ({placeholders})", ids)
+        return len(ids)
+
