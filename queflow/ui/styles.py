@@ -166,3 +166,31 @@ html, body, [class*="css"], .stApp {
     color: #a5f3fc;
     background: rgba(6, 182, 212, 0.14);
     border: 1px solid rgba(34, 211, 238, 0.26);
+    padding: 2px 7px;
+    border-radius: 99px;
+}
+.task-time {
+    font-size: 0.78rem;
+    color: rgba(175, 203, 255, 0.68);
+    margin: 0;
+}
+.task-notes {
+    font-size: 0.75rem;
+    color: rgba(203, 213, 225, 0.72);
+    margin: 0.25rem 0 0 0;
+}
+.status-done    { color: #34d399 !important; font-weight: 700 !important; }
+.status-expired { color: #f87171 !important; font-weight: 700 !important; }
+.status-pending { color: #fbbf24 !important; font-weight: 700 !important; }
+
+/* ── KPI METRIC CARDS ── */
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+    margin: 0.5rem 0 1.2rem 0;
+}
+.metric-card {
+    border-radius: 14px;
+    padding: 1.1rem 0.5rem 0.95rem 0.5rem;
+    text-align: center;
