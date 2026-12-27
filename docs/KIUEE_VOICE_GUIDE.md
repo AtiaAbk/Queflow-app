@@ -34,3 +34,8 @@ Speech-to-Text engines occasionally transcribe `"Kiuee"` slightly differently de
 - `"Hey Kiuee, snooze project report by 20 minutes"`
 - `"Reschedule presentation to tomorrow at 3pm"`
 
+### 5. Checking Pending Tasks & Briefings
+- `"Hey Kiuee, what tasks are pending?"`
+- `"koyta task baki ache?"`
+- `"Hey Kiuee, give me my daily briefing"`
+
