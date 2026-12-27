@@ -22,3 +22,6 @@ Thumbs.db
 .coverage
 htmlcov/
 
+# Runtime audio/temp buffers
+*.wav.tmp
+.kiuee_pid
