@@ -329,3 +329,17 @@ class TaskRepository:
             )
         return self.get_task_by_id(task_id)
 
+    def snooze_task(
+        self,
+        task_id: int,
+        minutes: int = 15,
+        reference: Optional[datetime] = None,
+    ) -> Optional[TaskItem]:
+        existing = self.get_task_by_id(task_id)
+        if not existing:
+            return None
+        ref = reference or now_local()
+        base = max(existing.scheduled_dt, ref)
+        new_dt = base + timedelta(minutes=max(1, int(minutes)))
+        return self.update_task(task_id, task_time=new_dt)
+
