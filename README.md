@@ -112,3 +112,13 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+### 3. Run the AI-Integrated Streamlit Dashboard
+
+```bash
+streamlit run app.py
+# or
+streamlit run quaeflow.py
+```
+
+Open `http://localhost:8501` in Chrome/Edge/Safari, click **`👂 Wake: "Hey Kiuee"`** on the Voice Orb (or type in the Kiuee command bar), and start managing tasks hands-free!
+
