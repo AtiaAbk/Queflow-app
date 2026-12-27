@@ -45,3 +45,5 @@ def delete_task(task_id: int) -> None:
     _DEFAULT_REPO.delete_task(task_id)
 
 
+if __name__ == "__main__":
+    render_queflow_app()
