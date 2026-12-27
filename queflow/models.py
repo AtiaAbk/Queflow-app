@@ -15,3 +15,13 @@ def now_local() -> datetime:
     return datetime.now()
 
 
+def parse_db_time(time_str: str) -> datetime:
+    """Parse stored SQLite task timestamp with graceful format handling."""
+    for fmt in (DATETIME_FMT, "%Y-%m-%d %H:%M", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %I:%M %p"):
+        try:
+            return datetime.strptime(time_str.strip(), fmt)
+        except ValueError:
+            continue
+    raise ValueError(f"Unsupported task datetime string: {time_str!r}")
+
+
