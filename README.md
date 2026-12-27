@@ -170,3 +170,14 @@ Queflow-app/
 
 ---
 
+## 🗺️ Roadmap
+
+- [x] Real-time Pending / Done / Expired automatic status evaluation
+- [x] Task categories (`#study`, `#work`, `#personal`, `#health`, `#finance`) & priority levels
+- [x] `"Hey Kiuee"` voice wake-word & natural English/Banglish AI agent
+- [x] Proactive desktop notifications & spoken deadline reminders
+- [x] CSV export & expanded category/priority analytics
+- [ ] Optional cloud calendar sync (Google Calendar / iCal)
+
+---
+
