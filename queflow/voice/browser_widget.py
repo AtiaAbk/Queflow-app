@@ -82,3 +82,31 @@ def build_kiuee_voice_orb_html(
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }}
   .controls {{ display: flex; align-items: center; gap: 8px; flex-shrink: 0; }}
+  button {{
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(30, 58, 138, 0.55);
+    color: #e2e8f0;
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 7px 11px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }}
+  button:hover {{ background: rgba(37, 99, 235, 0.75); border-color: rgba(147, 197, 253, 0.55); }}
+  button.active {{
+    background: linear-gradient(135deg, #059669, #047857);
+    border-color: rgba(110, 231, 183, 0.55);
+    color: #ffffff;
+  }}
+</style>
+</head>
+<body>
+<div class="orb-panel">
+  <div class="left-group">
+    <div id="orb" class="orb" title="Click to talk to Kiuee">🎙️</div>
+    <div class="status-box">
+      <div class="status-title">
+        <span>Kiuee Voice Assistant</span>
+        <span id="modeBadge" class="badge">Standby</span>
+      </div>
