@@ -35,3 +35,8 @@ def get_tasks() -> List[Tuple[int, str, str, int]]:
     return [t.as_legacy_tuple() for t in _DEFAULT_REPO.list_tasks()]
 
 
+def mark_done(task_id: int) -> None:
+    """Mark a task as completed."""
+    _DEFAULT_REPO.mark_done(task_id)
+
+
