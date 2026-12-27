@@ -431,3 +431,23 @@ class TaskRepository:
             is_read=0,
         )
 
+    def list_notifications(self, limit: int = 25, unread_only: bool = False) -> List[NotificationRecord]:
+        query = "SELECT * FROM notifications"
+        if unread_only:
+            query += " WHERE is_read = 0"
+        query += " ORDER BY id DESC LIMIT ?"
+        with self._connect() as conn:
+            rows = conn.execute(query, (int(limit),)).fetchall()
+        return [
+            NotificationRecord(
+                id=int(r["id"]),
+                task_id=int(r["task_id"]) if r["task_id"] is not None else None,
+                kind=str(r["kind"]),
+                title=str(r["title"]),
+                message=str(r["message"]),
+                created_at=str(r["created_at"]),
+                is_read=int(r["is_read"] or 0),
+            )
+            for r in rows
+        ]
+
