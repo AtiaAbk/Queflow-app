@@ -455,3 +455,21 @@ class TaskRepository:
         with self._connect() as conn:
             conn.execute("UPDATE notifications SET is_read = 1 WHERE is_read = 0")
 
+    def log_assistant_turn(
+        self,
+        source: str,
+        user_text: str,
+        intent: str,
+        assistant_reply: str,
+        provider: str,
+    ) -> None:
+        stamp = now_local().strftime(DATETIME_FMT)
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO assistant_logs (source, user_text, intent, assistant_reply, provider, created_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (source, user_text, intent, assistant_reply, provider, stamp),
+            )
+
