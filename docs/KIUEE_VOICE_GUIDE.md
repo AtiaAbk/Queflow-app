@@ -23,3 +23,10 @@ Speech-to-Text engines occasionally transcribe `"Kiuee"` slightly differently de
 - `"Complete task #2"`
 - `"homework done koro"`
 
+### 3. Removing / Deleting Tasks
+- `"Hey Kiuee, delete assignment"`
+- `"Remove task 4"`
+- `"note task delete koro"`
+- `"Hey Kiuee, clear all expired tasks"`
+- `"Clear completed tasks"`
+
