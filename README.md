@@ -46,3 +46,19 @@
   <img src="assets/portfolio/kiuee-ai-architecture.svg" alt="Queflow v2.0 + Hey Kiuee AI Architecture" width="100%" />
 </p>
 
+### Core Dashboard & Analytics Previews *(from [atiaoishi.pages.dev](https://atiaoishi.pages.dev/))*
+
+| Live Task Scheduling Dashboard | Status KPIs & Pandas Analytics |
+| :---: | :---: |
+| <img src="assets/portfolio/task-dashboard.jpg" alt="Queflow Task Scheduling UI" width="100%" /> | <img src="assets/portfolio/analytics-overview.jpg" alt="Queflow Overview Metrics & Analytics" width="100%" /> |
+
+<details>
+<summary><b>📐 View Core Streamlit + SQLite Architecture Blueprint</b></summary>
+<br />
+<p align="center">
+  <img src="assets/portfolio/architecture-blueprint.svg" alt="Queflow Core SQLite & Streamlit Blueprint" width="100%" />
+</p>
+</details>
+
+---
+
