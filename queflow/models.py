@@ -49,3 +49,7 @@ class TaskItem:
     def is_done(self) -> bool:
         return bool(self.done)
 
+    def is_expired(self, reference: Optional[datetime] = None) -> bool:
+        ref = reference or now_local()
+        return (not self.is_done) and (self.scheduled_dt < ref)
+
