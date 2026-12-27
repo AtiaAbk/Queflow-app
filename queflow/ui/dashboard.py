@@ -250,3 +250,31 @@ def render_queflow_app(db_path: Optional[str] = None) -> None:
                     )
                     st.success(
                         f"Added '{created.task}' for {created.scheduled_dt.strftime('%b %d, %Y %I:%M %p')} "
+                        f"(Kiuee reminder set {created.reminder_minutes}m before)."
+                    )
+                    st.rerun()
+
+    st.divider()
+
+    # ── FILTERABLE TASK LIST ──
+    st.markdown('<div class="section-header">📌 Scheduled Tasks</div>', unsafe_allow_html=True)
+    f1, f2, f3, f4 = st.columns([1.2, 1.1, 1.1, 1.6])
+    with f1:
+        status_filter = st.selectbox("Status", ["All", "Pending", "Done", "Expired"])
+    with f2:
+        prio_filter = st.selectbox("Priority Filter", ["All"] + [p.capitalize() for p in PRIORITIES])
+    with f3:
+        cat_filter = st.selectbox("Category Filter", ["All"] + [c.capitalize() for c in CATEGORIES])
+    with f4:
+        search_q = st.text_input("Search", placeholder="Filter by keyword...")
+
+    filtered_tasks = repo.list_tasks(
+        status=status_filter.lower(),
+        priority=prio_filter.lower(),
+        category=cat_filter.lower(),
+        search=search_q,
+    )
+
+    if not filtered_tasks:
+        st.info("No matching tasks found. Say 'Hey Kiuee, add a task...' or use the form above!")
+    else:
