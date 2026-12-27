@@ -390,3 +390,31 @@ def render_queflow_app(db_path: Optional[str] = None) -> None:
                 }
             )
             st.bar_chart(df_status.set_index("Status"))
+        with tab_cat:
+            df_all = pd.DataFrame([t.to_dict() for t in all_tasks])
+            c_chart1, c_chart2 = st.columns(2)
+            with c_chart1:
+                st.caption("Tasks by Category")
+                st.bar_chart(df_all["category"].value_counts())
+            with c_chart2:
+                st.caption("Tasks by Priority")
+                st.bar_chart(df_all["priority"].value_counts())
+        with tab_export:
+            df_export = pd.DataFrame([t.to_dict() for t in all_tasks])
+            st.dataframe(
+                df_export[["id", "task", "time", "status", "priority", "category", "countdown"]],
+                use_container_width=True,
+            )
+            st.download_button(
+                "⬇️ Download Tasks CSV",
+                data=df_export.to_csv(index=False).encode("utf-8"),
+                file_name=f"queflow_tasks_{ref.strftime('%Y%m%d_%H%M')}.csv",
+                mime="text/csv",
+            )
+    else:
+        st.info("No analytics data to display yet.")
+
+
+def _render_sidebar(
+    cfg: KiueeConfig,
+    repo: TaskRepository,
