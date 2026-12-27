@@ -36,3 +36,59 @@ class TaskRepository:
             finally:
                 conn.close()
 
+    def ensure_schema(self) -> None:
+        """Create base tables and apply non-destructive column migrations."""
+        with self._connect() as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS tasks (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    task TEXT NOT NULL,
+                    time TEXT NOT NULL,
+                    done INTEGER DEFAULT 0
+                )
+                """
+            )
+            existing_cols = {
+                row["name"] for row in conn.execute("PRAGMA table_info(tasks)").fetchall()
+            }
+            migrations: Sequence[Tuple[str, str]] = (
+                ("priority", "TEXT DEFAULT 'medium'"),
+                ("category", "TEXT DEFAULT 'general'"),
+                ("notes", "TEXT DEFAULT ''"),
+                ("reminder_minutes", "INTEGER DEFAULT 15"),
+                ("reminded_stage", "TEXT DEFAULT ''"),
+                ("created_at", "TEXT DEFAULT ''"),
+                ("updated_at", "TEXT DEFAULT ''"),
+            )
+            for col_name, col_spec in migrations:
+                if col_name not in existing_cols:
+                    conn.execute(f"ALTER TABLE tasks ADD COLUMN {col_name} {col_spec}")
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS notifications (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    task_id INTEGER,
+                    kind TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    message TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    is_read INTEGER DEFAULT 0
+                )
+                """
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS assistant_logs (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    source TEXT NOT NULL,
+                    user_text TEXT NOT NULL,
+                    intent TEXT NOT NULL,
+                    assistant_reply TEXT NOT NULL,
+                    provider TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                )
+                """
+            )
+
