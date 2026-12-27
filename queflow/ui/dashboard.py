@@ -138,3 +138,31 @@ def render_queflow_app(db_path: Optional[str] = None) -> None:
                 st.toast(f"Completed '{next_due.task}'!", icon="✅")
                 st.rerun()
 
+    # ── KIUEE AI VOICE & TEXT ASSISTANT HUB ──
+    st.markdown('<div class="section-header">🤖 Kiuee AI Voice &amp; Command Assistant</div>', unsafe_allow_html=True)
+
+    components.html(
+        build_kiuee_voice_orb_html(
+            last_spoken_reply=st.session_state.kiuee_last_reply,
+            tts_enabled=st.session_state.kiuee_tts,
+        ),
+        height=82,
+    )
+
+    with st.form("kiuee_command_form", clear_on_submit=True):
+        c_in, c_btn = st.columns([3.6, 1.4])
+        with c_in:
+            user_cmd = st.text_input(
+                "Ask Kiuee (Voice or Text)",
+                placeholder='e.g. "Hey Kiuee, add lab report tomorrow at 5pm high priority" or "delete homework"',
+                label_visibility="collapsed",
+            )
+        with c_btn:
+            cmd_submitted = st.form_submit_button("⚡ Send to Kiuee", use_container_width=True)
+
+        if cmd_submitted and user_cmd.strip():
+            decision = agent.handle_command(user_cmd.strip(), source="streamlit")
+            if decision:
+                st.session_state.kiuee_last_reply = decision.reply
+                if st.session_state.kiuee_desktop_tts:
+                    desktop_speaker.speak(decision.reply, block=False)
