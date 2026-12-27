@@ -6,3 +6,4 @@ streamlit>=1.30
 requests>=2.31
 SpeechRecognition>=3.10
 pyttsx3>=2.90
+python-dateutil>=2.9
