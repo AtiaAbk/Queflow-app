@@ -138,3 +138,31 @@ html, body, [class*="css"], .stApp {
     display: flex;
     align-items: center;
     gap: 0.45rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.25rem;
+}
+.task-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #eef4ff;
+    margin: 0;
+}
+.badge-prio {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 99px;
+    letter-spacing: 0.5px;
+}
+.prio-urgent { background: rgba(239,68,68,0.22); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+.prio-high   { background: rgba(245,158,11,0.22); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+.prio-medium { background: rgba(59,130,246,0.2); color: #93c5fd; border: 1px solid rgba(59,130,246,0.35); }
+.prio-low    { background: rgba(148,163,184,0.18); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.3); }
+
+.badge-cat {
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: #a5f3fc;
+    background: rgba(6, 182, 212, 0.14);
+    border: 1px solid rgba(34, 211, 238, 0.26);
