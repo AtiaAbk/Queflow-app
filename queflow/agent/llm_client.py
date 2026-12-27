@@ -91,3 +91,19 @@ class KiueeLLMClient:
             self._cached_ollama_model = prefix_matches[0] if prefix_matches else models[0]
         return self._cached_ollama_model
 
+    def active_provider_label(self) -> str:
+        mode = self.config.llm_provider.lower()
+        if mode in ("nlu", "offline"):
+            return "Built-in Smart NLU (Offline)"
+        if mode in ("auto", "ollama"):
+            model = self.detect_ollama_model()
+            if model:
+                return f"Local Ollama ({model})"
+            if mode == "ollama":
+                return "Ollama Unavailable → Smart NLU"
+        if mode in ("auto", "gemini") and self.config.gemini_api_key:
+            return f"Google Gemini ({self.config.gemini_model})"
+        if mode in ("auto", "openai") and self.config.openai_api_key:
+            return f"OpenAI ({self.config.openai_model})"
+        return "Built-in Smart NLU (Zero-Latency)"
+
