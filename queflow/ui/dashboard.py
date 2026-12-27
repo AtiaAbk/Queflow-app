@@ -222,3 +222,31 @@ def render_queflow_app(db_path: Optional[str] = None) -> None:
             time_val = st.time_input("Target Time", value=default_time, step=timedelta(minutes=5))
 
         col_p, col_c, col_r = st.columns(3)
+        with col_p:
+            prio_val = st.selectbox("Priority", options=list(PRIORITIES), index=1)
+        with col_c:
+            cat_val = st.selectbox("Category", options=list(CATEGORIES), index=0)
+        with col_r:
+            rem_val = st.number_input("Remind Before (min)", min_value=1, max_value=1440, value=15, step=5)
+
+        notes_val = st.text_input("Optional Notes", placeholder="Links, room number, checklist...")
+        submitted = st.form_submit_button("➕ Add Task", use_container_width=True)
+
+        if submitted:
+            if not name.strip():
+                st.error("Task name is required.")
+            else:
+                task_dt = datetime.combine(date_val, time_val)
+                if task_dt < now_local():
+                    st.error("Selected date & time has already passed.")
+                else:
+                    created = repo.add_task(
+                        name=name,
+                        task_time=task_dt,
+                        priority=prio_val,
+                        category=cat_val,
+                        notes=notes_val,
+                        reminder_minutes=int(rem_val),
+                    )
+                    st.success(
+                        f"Added '{created.task}' for {created.scheduled_dt.strftime('%b %d, %Y %I:%M %p')} "
