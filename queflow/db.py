@@ -473,3 +473,10 @@ class TaskRepository:
                 (source, user_text, intent, assistant_reply, provider, stamp),
             )
 
+    def list_assistant_logs(self, limit: int = 30) -> List[Dict[str, str]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM assistant_logs ORDER BY id DESC LIMIT ?",
+                (int(limit),),
+            ).fetchall()
+        return [dict(r) for r in reversed(rows)]
