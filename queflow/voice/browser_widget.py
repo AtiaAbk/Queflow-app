@@ -110,3 +110,31 @@ def build_kiuee_voice_orb_html(
         <span>Kiuee Voice Assistant</span>
         <span id="modeBadge" class="badge">Standby</span>
       </div>
+      <div id="transcript" class="transcript">Say "Hey Kiuee, add lab report tomorrow at 5pm" or tap Mic</div>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="wakeBtn" type="button">👂 Wake: "Hey Kiuee"</button>
+    <button id="pttBtn" type="button">🎤 Speak Command</button>
+  </div>
+</div>
+
+<script>
+(function() {{
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const orb = document.getElementById('orb');
+  const badge = document.getElementById('modeBadge');
+  const transcriptEl = document.getElementById('transcript');
+  const wakeBtn = document.getElementById('wakeBtn');
+  const pttBtn = document.getElementById('pttBtn');
+
+  const latestReply = {reply_json};
+  const ttsEnabled = {tts_flag};
+
+  // Speak latest Kiuee response once per unique reply
+  if (ttsEnabled && latestReply && 'speechSynthesis' in window) {{
+    const lastKey = sessionStorage.getItem('kiuee_last_spoken') || '';
+    if (lastKey !== latestReply) {{
+      sessionStorage.setItem('kiuee_last_spoken', latestReply);
+      try {{
+        window.speechSynthesis.cancel();
