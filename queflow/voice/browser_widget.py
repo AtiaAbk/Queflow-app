@@ -138,3 +138,31 @@ def build_kiuee_voice_orb_html(
       sessionStorage.setItem('kiuee_last_spoken', latestReply);
       try {{
         window.speechSynthesis.cancel();
+        const cleanText = latestReply.replace(/[*_`~#>]/g, ' ');
+        const utter = new SpeechSynthesisUtterance(cleanText);
+        utter.rate = 1.03;
+        utter.pitch = 1.04;
+        window.speechSynthesis.speak(utter);
+      }} catch (e) {{}}
+    }}
+  }}
+
+  if (!SpeechRec) {{
+    badge.textContent = 'Text Mode';
+    transcriptEl.textContent = 'Browser Web Speech unavailable — use chat box or run python kiuee.py for desktop mic.';
+    wakeBtn.disabled = true;
+    pttBtn.disabled = true;
+    return;
+  }}
+
+  let wakeMode = false;
+  let awaitingFollowup = false;
+  let rec = null;
+
+  const WAKE_REGEX = /\\b(hey\\s+kiuee|hi\\s+kiuee|hello\\s+kiuee|ok\\s+kiuee|hey\\s+queue|hey\\s+cue|hey\\s+quee|hey\\s+kiwi|hey\\s+kiui|hey\\s+queflow|hey\\s+cueflow|kiuee)\\b[,:!?\\s]*(.*)/i;
+
+  function submitToStreamlit(commandText) {{
+    if (!commandText || !commandText.trim()) return;
+    const finalCmd = commandText.trim();
+    transcriptEl.textContent = '⚡ Executing: "' + finalCmd + '"';
+    try {{
