@@ -97,3 +97,10 @@ Kiuee understands natural **English** and **Banglish** commands across voice and
 
 ## 🚀 Getting Started
 
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/AtiaAbk/Queflow-app.git
+cd Queflow-app
+```
+
