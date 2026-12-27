@@ -9,3 +9,17 @@ from typing import Tuple
 from queflow.config import WAKE_WORD_ALIASES
 
 
+PHONETIC_TARGETS = (
+    "kiuee",
+    "kiui",
+    "kiwi",
+    "quee",
+    "queue",
+    "cue",
+    "kyuee",
+    "kewi",
+    "kiwee",
+    "queflow",
+    "cueflow",
+)
+
