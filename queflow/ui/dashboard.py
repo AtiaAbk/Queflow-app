@@ -418,3 +418,31 @@ def render_queflow_app(db_path: Optional[str] = None) -> None:
 def _render_sidebar(
     cfg: KiueeConfig,
     repo: TaskRepository,
+    agent: KiueeAgent,
+    notifier: DesktopNotifier,
+    daemon,
+) -> None:
+    with st.sidebar:
+        st.markdown("## ⚡ Kiuee Control Center")
+        st.caption('Wake phrase: **"Hey Kiuee"**')
+
+        provider_choice = st.selectbox(
+            "AI Reasoning Provider",
+            options=["auto", "ollama", "nlu", "gemini", "openai"],
+            index=["auto", "ollama", "nlu", "gemini", "openai"].index(
+                st.session_state.kiuee_provider
+                if st.session_state.kiuee_provider in ("auto", "ollama", "nlu", "gemini", "openai")
+                else "auto"
+            ),
+            help="Auto uses local Ollama (if running) + zero-latency English/Banglish Smart NLU.",
+        )
+        st.session_state.kiuee_provider = provider_choice
+        st.info(f"Active Brain: **{agent.llm.active_provider_label()}**")
+
+        st.session_state.kiuee_tts = st.toggle(
+            "🔊 Browser Voice Replies",
+            value=st.session_state.kiuee_tts,
+        )
+        st.session_state.kiuee_desktop_tts = st.toggle(
+            "🗣️ Native OS Voice (macOS say / pyttsx3)",
+            value=st.session_state.kiuee_desktop_tts,
