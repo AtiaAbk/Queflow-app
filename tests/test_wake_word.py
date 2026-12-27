@@ -9,3 +9,9 @@ def test_exact_hey_kiuee_with_command():
     assert rest == "add submit lab report tomorrow at 5pm"
 
 
+def test_wake_word_only_acknowledgement():
+    hit, rest = strip_wake_word("Hey Kiuee!")
+    assert hit is True
+    assert rest == ""
+
+
