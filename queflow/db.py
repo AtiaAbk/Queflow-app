@@ -113,3 +113,58 @@ class TaskRepository:
             updated_at=str(row["updated_at"] or "") if "updated_at" in keys else "",
         )
 
+    def add_task(
+        self,
+        name: str,
+        task_time: str | datetime,
+        priority: str = "medium",
+        category: str = "general",
+        notes: str = "",
+        reminder_minutes: int = 15,
+    ) -> TaskItem:
+        clean_name = name.strip()
+        if not clean_name:
+            raise ValueError("Task name cannot be empty.")
+
+        if isinstance(task_time, datetime):
+            time_str = task_time.strftime(DATETIME_FMT)
+        else:
+            dt = parse_db_time(task_time)
+            time_str = dt.strftime(DATETIME_FMT)
+
+        norm_priority = priority.lower().strip() if priority else "medium"
+        if norm_priority not in PRIORITIES:
+            norm_priority = "medium"
+
+        norm_category = category.lower().strip() if category else "general"
+        if norm_category not in CATEGORIES:
+            norm_category = "general"
+
+        stamp = now_local().strftime(DATETIME_FMT)
+        with self._connect() as conn:
+            cur = conn.execute(
+                """
+                INSERT INTO tasks (
+                    task, time, done, priority, category, notes,
+                    reminder_minutes, reminded_stage, created_at, updated_at
+                )
+                VALUES (?, ?, 0, ?, ?, ?, ?, '', ?, ?)
+                """,
+                (
+                    clean_name,
+                    time_str,
+                    norm_priority,
+                    norm_category,
+                    notes.strip(),
+                    max(0, int(reminder_minutes)),
+                    stamp,
+                    stamp,
+                ),
+            )
+            task_id = int(cur.lastrowid)
+
+        created = self.get_task_by_id(task_id)
+        if created is None:
+            raise RuntimeError("Failed to retrieve newly created task.")
+        return created
+
