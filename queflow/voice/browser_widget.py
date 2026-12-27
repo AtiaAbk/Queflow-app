@@ -222,3 +222,31 @@ def build_kiuee_voice_orb_html(
 
     orb.className = 'orb awake';
     badge.className = 'badge awake';
+    badge.textContent = 'Listening...';
+    transcriptEl.textContent = 'Speak your command now...';
+
+    rec.onresult = (event) => {{
+      let text = '';
+      let isFinal = false;
+      for (let i = event.resultIndex; i < event.results.length; i++) {{
+        text += event.results[i][0].transcript;
+        if (event.results[i].isFinal) isFinal = true;
+      }}
+      transcriptEl.textContent = '🎙️ "' + text.trim() + '"';
+      if (isFinal && text.trim()) {{
+        submitToStreamlit(text.trim());
+      }}
+    }};
+
+    rec.onend = () => {{
+      if (wakeMode) {{
+        startWakeLoop();
+      }} else {{
+        orb.className = 'orb';
+        badge.className = 'badge';
+        badge.textContent = 'Standby';
+      }}
+    }};
+
+    rec.onerror = () => {{
+      orb.className = 'orb';
