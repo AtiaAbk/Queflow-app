@@ -110,3 +110,31 @@ def render_queflow_app(db_path: Optional[str] = None) -> None:
             f"""
             <div class="reminder-banner">
                 🔔 <strong>Kiuee Reminder:</strong> You have <strong>{len(pending_tasks)} pending task{'s' if len(pending_tasks) != 1 else ''}</strong>{urgency_note}<br/>
+                ⏭️ Next deadline: <strong>{html.escape(next_due.task)}</strong> ({next_due.human_countdown(ref)} — {next_due.scheduled_dt.strftime('%b %d, %I:%M %p')})
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        b_col1, b_col2, b_col3 = st.columns([1.4, 1.3, 1.3])
+        with b_col1:
+            if st.button("🔔 Push Desktop Reminder", use_container_width=True):
+                notifier.notify(
+                    title=f"⏳ {len(pending_tasks)} Pending Task(s) in Queflow",
+                    message=f"Next up: '{next_due.task}' ({next_due.human_countdown(ref)})",
+                    kind="manual_reminder",
+                    task_id=next_due.id,
+                    speak_text=f"Hey! Kiuee reminder: you have {len(pending_tasks)} pending tasks. Next up is {next_due.task}, {next_due.human_countdown(ref)}.",
+                    os_alert=True,
+                )
+                st.toast("Desktop & voice reminder dispatched!", icon="🔔")
+        with b_col2:
+            if st.button(f"⏰ Snooze #{next_due.id} (+15m)", use_container_width=True):
+                repo.snooze_task(next_due.id, minutes=15)
+                st.toast(f"Snoozed '{next_due.task}' by 15 minutes.", icon="⏰")
+                st.rerun()
+        with b_col3:
+            if st.button(f"✔️ Complete #{next_due.id}", use_container_width=True):
+                repo.mark_done(next_due.id)
+                st.toast(f"Completed '{next_due.task}'!", icon="✅")
+                st.rerun()
+
