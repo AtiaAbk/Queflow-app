@@ -253,3 +253,23 @@ def _apply_relative_offset(ref: datetime, amount: int, unit: str) -> datetime:
     return ref + timedelta(minutes=amount)
 
 
+def _try_parse_date_time(date_str: str, time_str: str, ref: datetime) -> Optional[datetime]:
+    combined = f"{date_str.strip()} {time_str.strip()}"
+    formats = (
+        "%Y-%m-%d %H:%M:%S",
+        "%Y-%m-%d %H:%M",
+        "%Y-%m-%d %I:%M %p",
+        "%Y-%m-%d %I%p",
+        "%d/%m/%Y %H:%M",
+        "%d/%m/%Y %I:%M %p",
+        "%d/%m/%Y %I%p",
+    )
+    norm_combined = re.sub(r"\s+(am|pm)$", lambda m: " " + m.group(1).upper(), combined, flags=re.I)
+    for fmt in formats:
+        try:
+            return datetime.strptime(norm_combined, fmt)
+        except ValueError:
+            continue
+    return None
+
+
