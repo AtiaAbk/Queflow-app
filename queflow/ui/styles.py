@@ -82,3 +82,31 @@ html, body, [class*="css"], .stApp {
 }
 
 /* ── PENDING REMINDER ALERT BANNER ── */
+.reminder-banner {
+    background: linear-gradient(135deg, rgba(180, 83, 9, 0.24), rgba(146, 64, 14, 0.16));
+    border: 1px solid rgba(251, 191, 36, 0.42);
+    border-left: 4px solid #f59e0b;
+    border-radius: 12px;
+    padding: 0.85rem 1.1rem;
+    margin-bottom: 1.1rem;
+    color: #fef3c7;
+    font-size: 0.86rem;
+}
+.reminder-banner strong {
+    color: #fde68a;
+}
+
+/* ── SECTION HEADERS ── */
+.section-header {
+    font-size: 1.06rem;
+    font-weight: 700;
+    color: #d8e8ff;
+    padding: 0.45rem 0 0.7rem 0;
+    border-bottom: 1px solid rgba(74, 158, 255, 0.16);
+    margin-bottom: 0.9rem;
+}
+
+/* ── KIUEE CHAT BUBBLES ── */
+.kiuee-box {
+    background: rgba(15, 27, 61, 0.55);
+    border: 1px solid rgba(96, 165, 250, 0.2);
