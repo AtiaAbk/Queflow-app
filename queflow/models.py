@@ -10,3 +10,8 @@ from typing import Any, Dict, List, Optional
 DATETIME_FMT = "%Y-%m-%d %H:%M:%S"
 
 
+def now_local() -> datetime:
+    """Return the current local system datetime."""
+    return datetime.now()
+
+
