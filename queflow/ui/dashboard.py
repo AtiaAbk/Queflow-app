@@ -278,3 +278,31 @@ def render_queflow_app(db_path: Optional[str] = None) -> None:
     if not filtered_tasks:
         st.info("No matching tasks found. Say 'Hey Kiuee, add a task...' or use the form above!")
     else:
+        for item in filtered_tasks:
+            status_str = item.status_label(ref)
+            status_key = item.status_key(ref)
+            status_class = (
+                "status-done"
+                if status_key == "done"
+                else "status-expired"
+                if status_key == "expired"
+                else "status-pending"
+            )
+            prio_class = f"prio-{item.priority}"
+            notes_html = (
+                f'<p class="task-notes">📝 {html.escape(item.notes)}</p>'
+                if item.notes
+                else ""
+            )
+
+            col_left, col_right = st.columns([3.1, 1.9])
+            with col_left:
+                st.markdown(
+                    f"""
+                    <div class="task-card">
+                        <div class="task-top">
+                            <p class="task-name">#{item.id} {html.escape(item.task)}</p>
+                            <span class="badge-prio {prio_class}">{html.escape(item.priority)}</span>
+                            <span class="badge-cat">#{html.escape(item.category)}</span>
+                        </div>
+                        <p class="task-time">🕐 {item.time} • <strong>{item.human_countdown(ref)}</strong> • 🔔 {item.reminder_minutes}m alert</p>
