@@ -416,20 +416,23 @@ button[kind="primary"]:hover {
 }
 
 /* Color-coded tactile task action buttons (Mint Done, Warm Snooze, Coral Delete) */
-[class*="st-key-dn_"] button {
+div[class*="st-key-dn"] div.stButton > button,
+div[class*="st-key-dn"] button {
     background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
     color: #ffffff !important;
-    box-shadow: 0 8px 18px rgba(16, 185, 129, 0.34) !important;
+    box-shadow: 0 8px 18px rgba(16, 185, 129, 0.36) !important;
 }
-[class*="st-key-sn_"] button {
+div[class*="st-key-sn"] div.stButton > button,
+div[class*="st-key-sn"] button {
     background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
     color: #ffffff !important;
-    box-shadow: 0 8px 18px rgba(245, 158, 11, 0.3) !important;
+    box-shadow: 0 8px 18px rgba(245, 158, 11, 0.32) !important;
 }
-[class*="st-key-dl_"] button {
+div[class*="st-key-dl"] div.stButton > button,
+div[class*="st-key-dl"] button {
     background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%) !important;
     color: #ffffff !important;
-    box-shadow: 0 8px 18px rgba(244, 63, 94, 0.32) !important;
+    box-shadow: 0 8px 18px rgba(244, 63, 94, 0.34) !important;
 }
 
 /* Borderless shadow-separated filter pills */
