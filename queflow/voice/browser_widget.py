@@ -166,3 +166,31 @@ def build_kiuee_voice_orb_html(
     const finalCmd = commandText.trim();
     transcriptEl.textContent = '⚡ Executing: "' + finalCmd + '"';
     try {{
+      const parentDoc = window.parent.document;
+      const inputs = parentDoc.querySelectorAll('input[type="text"], textarea');
+      let targetInput = null;
+      for (const el of inputs) {{
+        const label = (el.getAttribute('aria-label') || el.getAttribute('placeholder') || '').toLowerCase();
+        if (label.includes('kiuee')) {{
+          targetInput = el;
+          break;
+        }}
+      }}
+      if (targetInput) {{
+        const proto = targetInput.tagName.toLowerCase() === 'textarea'
+          ? window.parent.HTMLTextAreaElement.prototype
+          : window.parent.HTMLInputElement.prototype;
+        const nativeSetter = Object.getOwnPropertyDescriptor(proto, 'value').set;
+        nativeSetter.call(targetInput, finalCmd);
+        targetInput.dispatchEvent(new Event('input', {{ bubbles: true }}));
+        targetInput.dispatchEvent(new Event('change', {{ bubbles: true }}));
+
+        setTimeout(() => {{
+          // Click Send button or submit chat input
+          const buttons = parentDoc.querySelectorAll('button');
+          for (const btn of buttons) {{
+            const txt = (btn.innerText || btn.getAttribute('aria-label') || '').toLowerCase();
+            if (txt.includes('send to kiuee') || btn.getAttribute('data-testid') === 'stChatInputSubmitButton') {{
+              btn.click();
+              return;
+            }}
