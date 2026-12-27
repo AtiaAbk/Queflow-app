@@ -245,3 +245,11 @@ def extract_natural_datetime(
     return fallback_dt, _tidy_connectors(working), False
 
 
+def _apply_relative_offset(ref: datetime, amount: int, unit: str) -> datetime:
+    if unit.startswith(("h", "ghonta")):
+        return ref + timedelta(hours=amount)
+    if unit.startswith(("d", "din")):
+        return ref + timedelta(days=amount)
+    return ref + timedelta(minutes=amount)
+
+
