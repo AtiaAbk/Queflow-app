@@ -110,3 +110,13 @@ def delete_task_interactive(repo: TaskRepository) -> None:
     input("Press Enter...")
 
 
+def ask_kiuee_interactive(agent: KiueeAgent) -> None:
+    print('\n🤖 Ask Kiuee (e.g. "Hey Kiuee add quiz tomorrow 10am", "delete #2", "pending tasks"):')
+    cmd = input("You > ").strip()
+    if cmd:
+        decision = agent.handle_command(cmd, source="cli")
+        if decision:
+            print(f"\n🤖 Kiuee [{decision.intent}]: {decision.reply}")
+    input("\nPress Enter...")
+
+
