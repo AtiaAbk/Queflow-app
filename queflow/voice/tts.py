@@ -27,3 +27,18 @@ def sanitize_for_speech(text: str) -> str:
 class VoiceSpeaker:
     """Asynchronous non-blocking speech synthesizer for Kiuee."""
 
+    def __init__(
+        self,
+        enabled: bool = True,
+        rate_wpm: int = 185,
+        voice_name: str = "Samantha",
+    ) -> None:
+        self.enabled = enabled
+        self.rate_wpm = rate_wpm
+        self.voice_name = voice_name
+        self._queue: "queue.Queue[Optional[str]]" = queue.Queue()
+        self._system = platform.system().lower()
+        self._say_bin = shutil.which("say") if self._system == "darwin" else None
+        self._espeak_bin = shutil.which("spd-say") or shutil.which("espeak")
+        self._worker: Optional[threading.Thread] = None
+
