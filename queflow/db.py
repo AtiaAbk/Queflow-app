@@ -404,3 +404,30 @@ class TaskRepository:
 
     # ── Notifications & Assistant Conversation History ──
 
+    def log_notification(
+        self,
+        kind: str,
+        title: str,
+        message: str,
+        task_id: Optional[int] = None,
+    ) -> NotificationRecord:
+        stamp = now_local().strftime(DATETIME_FMT)
+        with self._connect() as conn:
+            cur = conn.execute(
+                """
+                INSERT INTO notifications (task_id, kind, title, message, created_at, is_read)
+                VALUES (?, ?, ?, ?, ?, 0)
+                """,
+                (task_id, kind, title, message, stamp),
+            )
+            notif_id = int(cur.lastrowid)
+        return NotificationRecord(
+            id=notif_id,
+            task_id=task_id,
+            kind=kind,
+            title=title,
+            message=message,
+            created_at=stamp,
+            is_read=0,
+        )
+
