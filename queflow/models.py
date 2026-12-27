@@ -53,3 +53,7 @@ class TaskItem:
         ref = reference or now_local()
         return (not self.is_done) and (self.scheduled_dt < ref)
 
+    def is_pending(self, reference: Optional[datetime] = None) -> bool:
+        ref = reference or now_local()
+        return (not self.is_done) and (self.scheduled_dt >= ref)
+
