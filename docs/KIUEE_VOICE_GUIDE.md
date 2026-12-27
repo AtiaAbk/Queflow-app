@@ -12,3 +12,9 @@ Speech-to-Text engines occasionally transcribe `"Kiuee"` slightly differently de
 
 ## Example Commands (English & Banglish)
 
+### 1. Adding Tasks
+- `"Hey Kiuee, add submit lab report tomorrow at 5pm high priority"`
+- `"Hey Kiuee, remind me to attend project presentation in 45 minutes urgent"`
+- `"Hey Kiuee, assignment ajke rat 9 tay add koro"`
+- `"Schedule team meeting next monday at 10:30 am #work"`
+
