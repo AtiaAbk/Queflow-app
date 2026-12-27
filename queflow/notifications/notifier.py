@@ -13,3 +13,7 @@ from queflow.models import NotificationRecord
 from queflow.voice.tts import VoiceSpeaker
 
 
+def _escape_applescript(value: str) -> str:
+    return value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ")
+
+
