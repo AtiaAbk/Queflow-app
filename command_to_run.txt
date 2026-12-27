@@ -19,3 +19,5 @@
    # Single quick command from terminal:
    python kiuee.py --once "Hey Kiuee, what tasks are pending?"
 
+5. Run the automated test suite:
+   pytest -v
