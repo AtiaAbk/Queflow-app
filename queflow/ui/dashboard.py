@@ -194,3 +194,31 @@ def render_queflow_app(db_path: Optional[str] = None) -> None:
     if logs:
         latest = logs[-1]
         st.markdown(
+            f"""
+            <div class="kiuee-box">
+                <div class="chat-user">🗣️ You ({html.escape(latest['source'])}): “{html.escape(latest['user_text'])}”</div>
+                <div class="chat-kiuee">🤖 <strong>Kiuee:</strong> {html.escape(latest['assistant_reply'])}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        with st.expander("💬 Recent Kiuee Conversation History", expanded=False):
+            for entry in reversed(logs):
+                st.caption(f"{entry['created_at']} • via `{entry['provider']}` (`{entry['intent']}`)")
+                st.markdown(f"**You:** {entry['user_text']}  \n**🤖 Kiuee:** {entry['assistant_reply']}")
+                st.divider()
+
+    st.divider()
+
+    # ── MANUAL ADD NEW TASK FORM ──
+    st.markdown('<div class="section-header">➕ Schedule New Task</div>', unsafe_allow_html=True)
+    with st.form("task_form", clear_on_submit=True):
+        name = st.text_input("Task Name", placeholder="e.g., Submit Software Engineering Report")
+        col_d, col_t = st.columns(2)
+        with col_d:
+            date_val = st.date_input("Target Date", value=ref.date())
+        with col_t:
+            default_time = (ref + timedelta(hours=1)).replace(second=0, microsecond=0).time()
+            time_val = st.time_input("Target Time", value=default_time, step=timedelta(minutes=5))
+
+        col_p, col_c, col_r = st.columns(3)
