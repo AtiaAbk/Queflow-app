@@ -197,3 +197,29 @@ class KiueeLLMClient:
             return data.get("message", {}).get("content")
         return None
 
+    def _call_gemini(self, system_prompt: str, user_text: str) -> Optional[str]:
+        url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{self.config.gemini_model}:generateContent?key={self.config.gemini_api_key}"
+        )
+        data = _http_json(
+            url,
+            method="POST",
+            payload={
+                "systemInstruction": {"parts": [{"text": system_prompt}]},
+                "contents": [{"role": "user", "parts": [{"text": user_text}]}],
+                "generationConfig": {
+                    "temperature": 0.1,
+                    "responseMimeType": "application/json",
+                },
+            },
+            timeout=self.config.llm_timeout_seconds,
+        )
+        if data:
+            candidates = data.get("candidates", [])
+            if candidates:
+                parts = candidates[0].get("content", {}).get("parts", [])
+                if parts:
+                    return parts[0].get("text")
+        return None
+
