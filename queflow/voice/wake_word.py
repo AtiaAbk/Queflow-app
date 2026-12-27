@@ -77,3 +77,9 @@ def _is_phonetic_kiuee(word: str) -> bool:
     return any(difflib.SequenceMatcher(None, w, target).ratio() >= 0.74 for target in PHONETIC_TARGETS)
 
 
+def _is_strict_kiuee(word: str) -> bool:
+    w = word.lower().strip()
+    strict_targets = ("kiuee", "kiui", "kiwee", "kyuee", "quee")
+    if w in strict_targets:
+        return True
+    return any(difflib.SequenceMatcher(None, w, t).ratio() >= 0.82 for t in strict_targets)
