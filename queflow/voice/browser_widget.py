@@ -278,3 +278,31 @@ def build_kiuee_voice_orb_html(
         awaitingFollowup = false;
         orb.className = 'orb listening';
         badge.className = 'badge';
+        badge.textContent = 'Say "Hey Kiuee"';
+        submitToStreamlit('Hey Kiuee ' + phrase);
+        return;
+      }}
+
+      const m = phrase.match(WAKE_REGEX);
+      if (m) {{
+        const trailing = (m[2] || '').trim();
+        if (trailing.length > 1) {{
+          submitToStreamlit('Hey Kiuee ' + trailing);
+        }} else {{
+          awaitingFollowup = true;
+          orb.className = 'orb awake';
+          badge.className = 'badge awake';
+          badge.textContent = 'Kiuee Awake!';
+          transcriptEl.textContent = '🟢 Yes? Tell Kiuee what task to add, complete, or delete...';
+          speakAck("Yes? I'm listening!");
+        }}
+      }} else {{
+        transcriptEl.textContent = 'Heard: "' + phrase + '" (waiting for "Hey Kiuee")';
+      }}
+    }};
+
+    rec.onend = () => {{
+      if (wakeMode) {{
+        setTimeout(() => {{ if (wakeMode) try {{ rec.start(); }} catch(e){{}} }}, 250);
+      }}
+    }};
