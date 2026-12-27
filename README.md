@@ -1,116 +1,23 @@
-# Cueflow
+<div align="center">
 
-> A lightweight, deadline-aware task scheduling dashboard built with Streamlit and SQLite.
+# ⚡ Queflow AI — Deadline-Aware Task Manager & `"Hey Kiuee"` Desktop Assistant
 
-![Python](https://img.shields.io/badge/Python-3.8+-blue?style=flat-square&logo=python)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.x-red?style=flat-square&logo=streamlit)
-![SQLite](https://img.shields.io/badge/SQLite-embedded-lightgrey?style=flat-square&logo=sqlite)
-![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
+> **A lightweight, deadline-aware productivity & task scheduling platform built with Python, Streamlit, and SQLite — now supercharged with `Kiuee`, a voice-activated (`"Hey Kiuee"`) & text-driven AI Desktop Assistant featuring proactive OS notifications and spoken deadline reminders.**
 
----
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-1.30%2B-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![SQLite](https://img.shields.io/badge/SQLite-Embedded-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![Ollama](https://img.shields.io/badge/AI_Agent-Hey_Kiuee_(Ollama_%2B_NLU)-10B981?style=for-the-badge)](docs/KIUEE_VOICE_GUIDE.md)
+[![Portfolio](https://img.shields.io/badge/Portfolio-atiaoishi.pages.dev-6366F1?style=for-the-badge)](https://atiaoishi.pages.dev/)
+[![License](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](LICENSE)
 
-## Overview
+<br />
 
-**Cueflow** is a minimal productivity dashboard that helps you track tasks with real-time deadline awareness. Each task is automatically classified as **Pending**, **Done**, or **Expired** based on the current time — no manual updates needed.
+<img src="assets/portfolio/how-it-works.jpg" alt="Queflow — How It Works & Live Dashboard Overview (from atiaoishi.pages.dev)" width="100%" />
 
----
+*Featured on [atiaoishi.pages.dev](https://atiaoishi.pages.dev/) — Queflow's real-time deadline state machine, now upgraded with the **Kiuee** Voice & Desktop AI Agent.*
 
-## Features
-
-- Add tasks with a specific date and time
-- Auto-status detection: ⏳ Pending / ✅ Done / ❌ Expired
-- Mark tasks as complete or delete them instantly
-- Overview metrics: Total, Done, Pending, Expired
-- Bar chart analytics for task distribution
-- Persistent storage via embedded SQLite database
+</div>
 
 ---
-
-## Tech Stack
-
-| Layer      | Technology        |
-|------------|-------------------|
-| Frontend   | Streamlit         |
-| Database   | SQLite (local)    |
-| Language   | Python 3.8+       |
-| Data Layer | pandas            |
-
----
-
-## Getting Started
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/your-username/cueflow.git
-cd cueflow
-```
-
-### 2. Install dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 3. Run the app
-
-```bash
-streamlit run app.py
-```
-
-The app will open in your browser at `http://localhost:8501`.
-
----
-
-## Project Structure
-
-```
-cueflow/
-├── app.py              # Main application
-├── tasks.db            # SQLite database (auto-generated)
-├── requirements.txt    # Python dependencies
-└── README.md           # Project documentation
-```
-
----
-
-## Requirements
-
-Create a `requirements.txt` with the following:
-
-```
-streamlit
-pandas
-```
-
----
-
-## Screenshots
-
-> _Add screenshots here after deployment_
-
----
-
-## Roadmap
-
-- [ ] Task categories and priority levels
-- [ ] Email or browser notifications before deadlines
-- [ ] Export tasks to CSV
-- [ ] Dark mode toggle
-- [ ] User authentication
-
----
-
-## License
-
-This project is licensed under the [MIT License](LICENSE).
-
----
-
-## Author
-Atia Sanjida 
-- 📧 Email: atia.abk@gmail.com
-- 🔗 LinkedIn: [linkedin.com/in/your-profile](https://www.linkedin.com/in/atia-oishe-085947233/)
-- 💻 GitHub: [github.com/your-username](https://www.linkedin.com/in/atia-sanjida-085947233/)
-
 
