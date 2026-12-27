@@ -362,3 +362,31 @@ def render_queflow_app(db_path: Optional[str] = None) -> None:
             <div class="metric-card mc-expired">
                 <span class="metric-icon">❌</span>
                 <p class="metric-label">Expired</p>
+                <p class="metric-value">{expired_cnt}</p>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    if total > 0:
+        st.progress(
+            min(1.0, done_cnt / total),
+            text=f"Completion Rate: {metrics['completion_rate']}% ({done_cnt}/{total} tasks completed)",
+        )
+
+    st.divider()
+
+    # ── ANALYTICS & EXPORT ──
+    st.markdown('<div class="section-header">📈 Analytics &amp; Export</div>', unsafe_allow_html=True)
+    all_tasks = repo.list_tasks()
+    if all_tasks:
+        tab_status, tab_cat, tab_export = st.tabs(["Status Breakdown", "By Category & Priority", "Export CSV"])
+        with tab_status:
+            df_status = pd.DataFrame(
+                {
+                    "Status": ["Done", "Pending", "Expired"],
+                    "Count": [done_cnt, pending_cnt, expired_cnt],
+                }
+            )
+            st.bar_chart(df_status.set_index("Status"))
