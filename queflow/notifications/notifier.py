@@ -37,3 +37,29 @@ class DesktopNotifier:
         self._osascript = shutil.which("osascript") if self._system == "darwin" else None
         self._notify_send = shutil.which("notify-send")
 
+    def notify(
+        self,
+        title: str,
+        message: str,
+        kind: str = "reminder",
+        task_id: Optional[int] = None,
+        subtitle: str = "Kiuee AI • Queflow",
+        speak_text: Optional[str] = None,
+        os_alert: bool = True,
+    ) -> NotificationRecord:
+        """Persist notification in SQLite, trigger desktop banner, and optionally speak aloud."""
+        record = self.repo.log_notification(
+            kind=kind,
+            title=title,
+            message=message,
+            task_id=task_id,
+        )
+
+        if os_alert and self.config.notifications_enabled:
+            self.send_os_banner(title=title, message=message, subtitle=subtitle)
+
+        if speak_text and self.config.voice_reminders_enabled and self.config.tts_enabled:
+            self.speaker.speak(speak_text, block=False)
+
+        return record
+
