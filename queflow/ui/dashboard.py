@@ -166,3 +166,31 @@ def render_queflow_app(db_path: Optional[str] = None) -> None:
                 st.session_state.kiuee_last_reply = decision.reply
                 if st.session_state.kiuee_desktop_tts:
                     desktop_speaker.speak(decision.reply, block=False)
+                st.toast(f"Kiuee ({decision.intent}): {decision.reply}", icon="🤖")
+                st.rerun()
+
+    # Quick-action chips
+    q1, q2, q3, q4 = st.columns(4)
+    quick_cmd: Optional[str] = None
+    if q1.button("📋 What's Pending?", use_container_width=True):
+        quick_cmd = "Hey Kiuee, what tasks are pending?"
+    if q2.button("📊 Daily Briefing", use_container_width=True):
+        quick_cmd = "Hey Kiuee, give me my daily briefing"
+    if q3.button("🧹 Clear Done", use_container_width=True):
+        quick_cmd = "Hey Kiuee, clear completed tasks"
+    if q4.button("🗑 Clear Expired", use_container_width=True):
+        quick_cmd = "Hey Kiuee, clear expired tasks"
+
+    if quick_cmd:
+        decision = agent.handle_command(quick_cmd, source="quick_chip")
+        if decision:
+            st.session_state.kiuee_last_reply = decision.reply
+            if st.session_state.kiuee_desktop_tts:
+                desktop_speaker.speak(decision.reply, block=False)
+            st.rerun()
+
+    # Show latest Kiuee conversation turns
+    logs = repo.list_assistant_logs(limit=4)
+    if logs:
+        latest = logs[-1]
+        st.markdown(
