@@ -30,3 +30,8 @@ def add_task(name: str, task_time: str, priority: str = "medium", category: str 
     return _DEFAULT_REPO.add_task(name=name, task_time=task_time, priority=priority, category=category)
 
 
+def get_tasks() -> List[Tuple[int, str, str, int]]:
+    """Return all tasks as legacy (id, task, time, done) tuples sorted chronologically."""
+    return [t.as_legacy_tuple() for t in _DEFAULT_REPO.list_tasks()]
+
+
