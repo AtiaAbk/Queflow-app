@@ -26,3 +26,15 @@ def test_tomorrow_at_pm():
     assert clean == "submit lab report"
 
 
+def test_banglish_tonight_and_tomorrow_morning():
+    dt_night, clean_n, m1 = extract_natural_datetime("assignment ajke rat 9 tay", reference=REF)
+    assert m1 is True
+    assert dt_night == datetime(2026, 12, 28, 21, 0, 0)
+    assert clean_n == "assignment"
+
+    dt_morn, clean_m, m2 = extract_natural_datetime("presentation kalke sokal 10 tay", reference=REF)
+    assert m2 is True
+    assert dt_morn == datetime(2026, 12, 29, 10, 0, 0)
+    assert clean_m == "presentation"
+
+
