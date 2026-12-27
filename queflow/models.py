@@ -68,3 +68,11 @@ class TaskItem:
             return "expired"
         return "pending"
 
+    def status_label(self, reference: Optional[datetime] = None) -> str:
+        key = self.status_key(reference)
+        if key == "done":
+            return "✔️ Done"
+        if key == "expired":
+            return "❌ Expired"
+        return "⏳ Pending"
+
