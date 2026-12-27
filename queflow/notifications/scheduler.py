@@ -139,3 +139,7 @@ class ReminderDaemon:
     def stop(self) -> None:
         self._stop_event.set()
 
+    @property
+    def is_running(self) -> bool:
+        return bool(self._thread and self._thread.is_alive() and not self._stop_event.is_set())
+
