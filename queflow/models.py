@@ -25,3 +25,19 @@ def parse_db_time(time_str: str) -> datetime:
     raise ValueError(f"Unsupported task datetime string: {time_str!r}")
 
 
+@dataclass
+class TaskItem:
+    """Represents a scheduled task in Queflow."""
+
+    id: int
+    task: str
+    time: str
+    done: int = 0
+    priority: str = "medium"
+    category: str = "general"
+    notes: str = ""
+    reminder_minutes: int = 15
+    reminded_stage: str = ""
+    created_at: str = ""
+    updated_at: str = ""
+
