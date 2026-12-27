@@ -38,3 +38,8 @@ def test_banglish_tonight_and_tomorrow_morning():
     assert clean_m == "presentation"
 
 
+def test_iso_explicit_datetime():
+    dt, clean, matched = extract_natural_datetime("final exam 2026-12-31 14:15", reference=REF)
+    assert matched is True
+    assert dt == datetime(2026, 12, 31, 14, 15, 0)
+    assert clean == "final exam"
