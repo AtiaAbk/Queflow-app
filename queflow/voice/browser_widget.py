@@ -334,3 +334,15 @@ def build_kiuee_voice_orb_html(
       stopRec();
       orb.className = 'orb';
       badge.className = 'badge';
+      badge.textContent = 'Standby';
+      transcriptEl.textContent = 'Wake listener paused. Tap Mic or re-enable "Hey Kiuee".';
+    }}
+  }});
+
+  pttBtn.addEventListener('click', () => startOneShotCapture());
+  orb.addEventListener('click', () => startOneShotCapture());
+}})();
+</script>
+</body>
+</html>
+"""
