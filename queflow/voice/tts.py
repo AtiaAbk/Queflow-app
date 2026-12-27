@@ -62,3 +62,15 @@ class VoiceSpeaker:
         self._queue.put(spoken)
         return True
 
+    def _run_loop(self) -> None:
+        while True:
+            phrase = self._queue.get()
+            if phrase is None:
+                break
+            try:
+                self._speak_sync(phrase)
+            except Exception:
+                pass
+            finally:
+                self._queue.task_done()
+
