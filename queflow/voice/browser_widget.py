@@ -250,3 +250,31 @@ def build_kiuee_voice_orb_html(
 
     rec.onerror = () => {{
       orb.className = 'orb';
+      badge.className = 'badge';
+      badge.textContent = 'Standby';
+    }};
+
+    rec.start();
+  }}
+
+  function startWakeLoop() {{
+    stopRec();
+    rec = new SpeechRec();
+    rec.lang = 'en-US';
+    rec.interimResults = false;
+    rec.continuous = true;
+
+    orb.className = awaitingFollowup ? 'orb awake' : 'orb listening';
+    badge.className = awaitingFollowup ? 'badge awake' : 'badge';
+    badge.textContent = awaitingFollowup ? 'Kiuee Awake' : 'Say "Hey Kiuee"';
+
+    rec.onresult = (event) => {{
+      const latest = event.results[event.results.length - 1];
+      if (!latest || !latest.isFinal) return;
+      const phrase = (latest[0].transcript || '').trim();
+      if (!phrase) return;
+
+      if (awaitingFollowup) {{
+        awaitingFollowup = false;
+        orb.className = 'orb listening';
+        badge.className = 'badge';
