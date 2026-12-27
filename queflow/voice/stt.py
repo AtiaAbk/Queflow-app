@@ -1,0 +1,8 @@
+"""Microphone Speech-to-Text (STT) listener for the Kiuee Desktop Assistant."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Callable, Optional
+
+
