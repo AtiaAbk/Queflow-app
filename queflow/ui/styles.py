@@ -26,3 +26,31 @@ html, body, [class*="css"], .stApp {
 }
 .app-title {
     font-size: 2.35rem;
+    font-weight: 800;
+    color: #ffffff;
+    margin: 0;
+    letter-spacing: -0.5px;
+}
+.app-title span {
+    background: linear-gradient(90deg, #4A9EFF, #64dcb4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+.ai-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    padding: 0.34rem 0.8rem;
+    border-radius: 999px;
+}
+.app-tagline {
+    font-size: 0.86rem;
+    color: rgba(190, 216, 255, 0.76);
+    margin: 0.35rem 0 0.95rem 0;
+}
