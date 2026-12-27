@@ -45,3 +45,7 @@ class TaskItem:
     def scheduled_dt(self) -> datetime:
         return parse_db_time(self.time)
 
+    @property
+    def is_done(self) -> bool:
+        return bool(self.done)
+
