@@ -107,3 +107,16 @@ class TaskItem:
         return data
 
 
+@dataclass
+class NotificationRecord:
+    """Represents a desktop/in-app notification emitted by Kiuee."""
+
+    id: int
+    task_id: Optional[int]
+    kind: str
+    title: str
+    message: str
+    created_at: str
+    is_read: int = 0
+
+
