@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#060B19"/>
+      <stop offset="50%" stop-color="#0E1B3D"/>
+      <stop offset="100%" stop-color="#13163B"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="50%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="620" rx="22" fill="url(#bg)"/>
+  <rect x="44" y="36" width="350" height="32" rx="16" fill="#172554" stroke="#38BDF8" stroke-opacity="0.5"/>
+  <circle cx="64" cy="52" r="5" fill="#34D399"/>
+  <text x="80" y="57" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing="1">QUEFLOW v2.0 • KIUEE AI AGENT ARCHITECTURE</text>
+
+  <text x="44" y="112" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="32" font-weight="800">Queflow + "Hey Kiuee" Desktop &amp; Voice AI Pipeline</text>
+  <text x="44" y="144" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="16">Wake-Word Voice Recognition • Hybrid Local Ollama + English/Banglish NLU • SQLite Persistence • OS Reminders</text>
+
+  <!-- Box 1: Input Channels -->
+  <rect x="44" y="182" width="252" height="388" rx="16" fill="#0B132B" stroke="#3B82F6" stroke-opacity="0.45"/>
+  <text x="66" y="218" fill="#60A5FA" font-family="system-ui, sans-serif" font-size="16" font-weight="700">1. INPUT CHANNELS</text>
+  <rect x="64" y="238" width="212" height="74" rx="10" fill="#111D42"/>
+  <text x="80" y="266" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="14" font-weight="700">🎙️ "Hey Kiuee" Wake Word</text>
+  <text x="80" y="290" fill="#93C5FD" font-family="monospace" font-size="12">Web Speech Orb + Desktop Mic</text>
+
+  <rect x="64" y="328" width="212" height="74" rx="10" fill="#111D42"/>
+  <text x="80" y="356" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="14" font-weight="700">💬 Natural Text Chat</text>
+  <text x="80" y="380" fill="#93C5FD" font-family="monospace" font-size="12">English + Banglish Commands</text>
+
+  <rect x="64" y="418" width="212" height="74" rx="10" fill="#111D42"/>
+  <text x="80" y="446" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="14" font-weight="700">🖥️ Desktop HUD &amp; CLI</text>
+  <text x="80" y="470" fill="#93C5FD" font-family="monospace" font-size="12">kiuee.py --hud / code.py</text>
+
+  <!-- Box 2: Kiuee AI Brain -->
+  <rect x="330" y="182" width="268" height="388" rx="16" fill="#0B132B" stroke="#8B5CF6" stroke-opacity="0.5"/>
+  <text x="352" y="218" fill="#C4B5FD" font-family="system-ui, sans-serif" font-size="16" font-weight="700">2. KIUEE AI ORCHESTRATOR</text>
+  <rect x="350" y="238" width="228" height="82" rx="10" fill="#1B1648"/>
+  <text x="366" y="266" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="14" font-weight="700">⚡ Fast Multilingual NLU</text>
+  <text x="366" y="288" fill="#DDD6FE" font-family="monospace" font-size="12">Zero-latency offline intent</text>
+  <text x="366" y="306" fill="#DDD6FE" font-family="monospace" font-size="12">&amp; natural datetime parser</text>
+
+  <rect x="350" y="336" width="228" height="82" rx="10" fill="#1B1648"/>
+  <text x="366" y="364" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="14" font-weight="700">🧠 Local Ollama + Cloud LLM</text>
+  <text x="366" y="386" fill="#DDD6FE" font-family="monospace" font-size="12">Ollama (qwen3.5) / Gemini /</text>
+  <text x="366" y="404" fill="#DDD6FE" font-family="monospace" font-size="12">OpenAI JSON tool routing</text>
+
+  <rect x="350" y="434" width="228" height="82" rx="10" fill="#1B1648"/>
+  <text x="366" y="462" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="14" font-weight="700">🎯 Fuzzy Task Resolver</text>
+  <text x="366" y="484" fill="#DDD6FE" font-family="monospace" font-size="12">Add • Complete • Delete •</text>
+  <text x="366" y="502" fill="#DDD6FE" font-family="monospace" font-size="12">Snooze • Reschedule • Bulk</text>
+
+  <!-- Box 3: SQLite State Engine -->
+  <rect x="632" y="182" width="248" height="388" rx="16" fill="#0B132B" stroke="#10B981" stroke-opacity="0.5"/>
+  <text x="654" y="218" fill="#6EE7B7" font-family="system-ui, sans-serif" font-size="16" font-weight="700">3. SQLITE ENGINE (tasks.db)</text>
+  <rect x="652" y="238" width="208" height="96" rx="10" fill="#0A2823"/>
+  <text x="668" y="266" fill="#ECFDF5" font-family="system-ui, sans-serif" font-size="14" font-weight="700">🗄️ tasks Table (v2)</text>
+  <text x="668" y="288" fill="#A7F3D0" font-family="monospace" font-size="12">task, time, done, priority,</text>
+  <text x="668" y="306" fill="#A7F3D0" font-family="monospace" font-size="12">category, reminder_minutes</text>
+
+  <rect x="652" y="350" width="208" height="84" rx="10" fill="#0A2823"/>
+  <text x="668" y="378" fill="#ECFDF5" font-family="system-ui, sans-serif" font-size="14" font-weight="700">⏱️ Live Deadline Evaluator</text>
+  <text x="668" y="400" fill="#A7F3D0" font-family="monospace" font-size="12">Pending | Done | Expired</text>
+  <text x="668" y="418" fill="#A7F3D0" font-family="monospace" font-size="12">against datetime.now()</text>
+
+  <rect x="652" y="450" width="208" height="84" rx="10" fill="#0A2823"/>
+  <text x="668" y="478" fill="#ECFDF5" font-family="system-ui, sans-serif" font-size="14" font-weight="700">📜 Logs &amp; Alert Ledger</text>
+  <text x="668" y="500" fill="#A7F3D0" font-family="monospace" font-size="12">assistant_logs +</text>
+  <text x="668" y="518" fill="#A7F3D0" font-family="monospace" font-size="12">notifications tables</text>
+
+  <!-- Box 4: Proactive Reminders & UI -->
+  <rect x="914" y="182" width="242" height="388" rx="16" fill="#0B132B" stroke="#F59E0B" stroke-opacity="0.5"/>
+  <text x="936" y="218" fill="#FCD34D" font-family="system-ui, sans-serif" font-size="16" font-weight="700">4. REMINDERS &amp; OUTPUT</text>
+  <rect x="934" y="238" width="202" height="92" rx="10" fill="#2E1F09"/>
+  <text x="950" y="266" fill="#FEF3C7" font-family="system-ui, sans-serif" font-size="14" font-weight="700">🔔 OS Desktop Alerts</text>
+  <text x="950" y="288" fill="#FDE68A" font-family="monospace" font-size="12">macOS Notification Center</text>
+  <text x="950" y="306" fill="#FDE68A" font-family="monospace" font-size="12">Linux libnotify / Windows</text>
+
+  <rect x="934" y="346" width="202" height="86" rx="10" fill="#2E1F09"/>
+  <text x="950" y="374" fill="#FEF3C7" font-family="system-ui, sans-serif" font-size="14" font-weight="700">🗣️ Spoken TTS Replies</text>
+  <text x="950" y="396" fill="#FDE68A" font-family="monospace" font-size="12">macOS say / pyttsx3 /</text>
+  <text x="950" y="414" fill="#FDE68A" font-family="monospace" font-size="12">Web SpeechSynthesis</text>
+
+  <rect x="934" y="448" width="202" height="86" rx="10" fill="#2E1F09"/>
+  <text x="950" y="476" fill="#FEF3C7" font-family="system-ui, sans-serif" font-size="14" font-weight="700">📊 Streamlit Analytics</text>
+  <text x="950" y="498" fill="#FDE68A" font-family="monospace" font-size="12">Live KPI Cards, Charts,</text>
+  <text x="950" y="516" fill="#FDE68A" font-family="monospace" font-size="12">Snooze &amp; CSV Export</text>
+</svg>
