@@ -11,3 +11,6 @@ from typing import Tuple
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_DB_PATH = BASE_DIR / "tasks.db"
 
+PRIORITIES: Tuple[str, ...] = ("low", "medium", "high", "urgent")
+CATEGORIES: Tuple[str, ...] = ("general", "study", "work", "personal", "health", "finance")
+
