@@ -85,3 +85,61 @@ class KiueeDesktopAssistant:
             print(f"🤖 Kiuee [{decision.intent}]: {decision.reply}\n> ", end="", flush=True)
             self.speaker.speak(decision.reply, block=False)
 
+    def run(self, enable_voice: bool = True, enable_repl: bool = True) -> None:
+        """Start background reminder daemon, optional voice wake-word thread, and interactive shell."""
+        print(BANNER)
+        print(f"📂 Database  : {self.config.db_path}")
+        print(f"🧠 AI Brain  : {self.agent.llm.active_provider_label()}")
+        print("🔔 Reminders : Active (Desktop OS Notifications + Spoken Alerts)")
+
+        self.daemon.start()
+        # Run an initial check on startup so pending tasks trigger a welcome digest
+        self.daemon.check_once(include_pending_digest=True, os_alert=True)
+
+        voice_thread: Optional[threading.Thread] = None
+        if enable_voice:
+            mic_ok, mic_msg = self.listener.is_microphone_available()
+            if mic_ok:
+                print('🎙️  Voice Mode: Online — Say "Hey Kiuee" anytime!')
+                voice_thread = threading.Thread(
+                    target=self.listener.run_continuous_loop,
+                    args=(self._on_voice_utterance, lambda: self._stop_flag),
+                    daemon=True,
+                    name="KiueeVoiceLoop",
+                )
+                voice_thread.start()
+            else:
+                print(f"ℹ️  Voice Mic : Unavailable ({mic_msg}) — Hybrid Text + TTS + Reminders active.")
+
+        if not enable_repl:
+            print("\nRunning in background daemon mode. Press Ctrl+C to stop.")
+            try:
+                while not self._stop_flag:
+                    time.sleep(1.0)
+            except KeyboardInterrupt:
+                self.shutdown()
+            return
+
+        print('\nType any command (e.g. "Hey Kiuee add lab report tomorrow 5pm", "pending tasks", or "exit"):\n')
+        try:
+            while not self._stop_flag:
+                try:
+                    line = input("You > ").strip()
+                except EOFError:
+                    break
+                if not line:
+                    continue
+                if line.lower() in ("exit", "quit", "bye", ":q"):
+                    farewell = "Goodbye! Kiuee signing off. Stay ahead of your deadlines!"
+                    print(f"🤖 Kiuee: {farewell}")
+                    self.speaker.speak(farewell, block=True)
+                    break
+                decision = self.agent.handle_command(line, source="desktop_text")
+                if decision:
+                    print(f"🤖 Kiuee [{decision.intent}]: {decision.reply}\n")
+                    self.speaker.speak(decision.reply, block=False)
+        except KeyboardInterrupt:
+            print("\nShutting down Kiuee Desktop Assistant...")
+        finally:
+            self.shutdown()
+
