@@ -138,3 +138,11 @@ python kiuee.py --once "Hey Kiuee, what tasks are pending?"
 python kiuee.py --check-reminders
 ```
 
+### 5. Run Tests
+
+```bash
+pytest -v
+```
+
+---
+
