@@ -14,3 +14,6 @@ from queflow.models import DATETIME_FMT, AgentDecision, now_local, parse_db_time
 from queflow.voice.wake_word import strip_wake_word
 
 
+class KiueeAgent:
+    """High-level conversational & action-taking AI agent for Queflow."""
+
