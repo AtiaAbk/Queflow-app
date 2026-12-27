@@ -237,3 +237,6 @@ class KiueeDesktopAssistant:
         finally:
             self.shutdown()
 
+    def shutdown(self) -> None:
+        self._stop_flag = True
+        self.daemon.stop()
