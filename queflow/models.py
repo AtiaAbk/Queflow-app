@@ -120,3 +120,25 @@ class NotificationRecord:
     is_read: int = 0
 
 
+@dataclass
+class AgentDecision:
+    """Structured command intent and parameters resolved by Kiuee."""
+
+    intent: str
+    reply: str = ""
+    task_id: Optional[int] = None
+    task_name: Optional[str] = None
+    target_query: Optional[str] = None
+    scheduled_time: Optional[str] = None
+    priority: str = "medium"
+    category: str = "general"
+    notes: str = ""
+    reminder_minutes: int = 15
+    snooze_minutes: Optional[int] = None
+    filter_status: Optional[str] = None
+    bulk_scope: Optional[str] = None
+    provider: str = "nlu"
+    confidence: float = 1.0
+    wake_triggered: bool = False
+    raw_input: str = ""
+    affected_tasks: List[Dict[str, Any]] = field(default_factory=list)
