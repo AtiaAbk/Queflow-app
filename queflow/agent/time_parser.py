@@ -273,3 +273,7 @@ def _try_parse_date_time(date_str: str, time_str: str, ref: datetime) -> Optiona
     return None
 
 
+def _strip_span(text: str, span: Tuple[int, int]) -> str:
+    return (text[: span[0]] + " " + text[span[1] :]).strip()
+
+
