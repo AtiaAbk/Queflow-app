@@ -60,3 +60,6 @@ Understand English, Bangla, and Banglish commands. Return ONLY a single valid JS
 }}"""
 
 
+class KiueeLLMClient:
+    """Connects Kiuee to local Ollama (`qwen3.5:2b`, etc.) or cloud LLMs with graceful fallback."""
+
