@@ -82,3 +82,16 @@ Kiuee understands natural **English** and **Banglish** commands across voice and
 
 ---
 
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+| :--- | :--- |
+| **Web Dashboard** | Streamlit + Custom `Sora` Glassmorphic UI + Embedded Web Speech Voice Orb |
+| **AI Brain (`Kiuee`)** | Hybrid Local Ollama (`qwen3.5:2b`) / Gemini / OpenAI + Deterministic English/Banglish NLU |
+| **Voice I/O** | Web Speech API (`SpeechRecognition` & `speechSynthesis`), Python `SpeechRecognition`, macOS `say` / `pyttsx3` |
+| **Notifications** | Background `ReminderDaemon` + macOS `osascript` / Linux `notify-send` / Cross-platform Toast + Spoken Alerts |
+| **Database** | Embedded SQLite3 (`tasks.db`) with automatic zero-downtime v2 schema migration |
+| **Analytics & Tests** | Pandas DataFrames, CSV Export, `pytest` Automated Test Suite |
+
+---
+
