@@ -68,3 +68,26 @@ class KiueeLLMClient:
         self._cached_ollama_model: Optional[str] = None
         self._ollama_checked: bool = False
 
+    def detect_ollama_model(self) -> Optional[str]:
+        """Return an available local Ollama model name if Ollama daemon is reachable."""
+        if self._ollama_checked:
+            return self._cached_ollama_model
+        self._ollama_checked = True
+        data = _http_json(
+            f"{self.config.ollama_base_url.rstrip('/')}/api/tags",
+            method="GET",
+            timeout=1.5,
+        )
+        if not data:
+            return None
+        models = [m.get("name", "") for m in data.get("models", []) if m.get("name")]
+        if not models:
+            return None
+        preferred = self.config.ollama_model
+        if preferred in models:
+            self._cached_ollama_model = preferred
+        else:
+            prefix_matches = [m for m in models if m.startswith(preferred.split(":")[0])]
+            self._cached_ollama_model = prefix_matches[0] if prefix_matches else models[0]
+        return self._cached_ollama_model
+
