@@ -223,3 +223,24 @@ class KiueeLLMClient:
                     return parts[0].get("text")
         return None
 
+    def _call_openai(self, system_prompt: str, user_text: str) -> Optional[str]:
+        data = _http_json(
+            f"{self.config.openai_base_url.rstrip('/')}/chat/completions",
+            method="POST",
+            headers={"Authorization": f"Bearer {self.config.openai_api_key}"},
+            payload={
+                "model": self.config.openai_model,
+                "temperature": 0.1,
+                "response_format": {"type": "json_object"},
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_text},
+                ],
+            },
+            timeout=self.config.llm_timeout_seconds,
+        )
+        if data and data.get("choices"):
+            return data["choices"][0].get("message", {}).get("content")
+        return None
+
+
