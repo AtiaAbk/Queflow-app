@@ -62,3 +62,23 @@
 
 ---
 
+## 🗣️ Talking to Kiuee (`"Hey Kiuee"`)
+
+Kiuee understands natural **English** and **Banglish** commands across voice and text:
+
+| Action | Example Voice / Text Command |
+| :--- | :--- |
+| **Wake Assistant** | `"Hey Kiuee"` |
+| **Add Task** | `"Hey Kiuee, add submit lab report tomorrow at 5pm high priority"` |
+| **Add (Banglish)** | `"Hey Kiuee, assignment ajke rat 9 tay add koro"` |
+| **Mark Done** | `"Hey Kiuee, mark lab report as done"` / `"assignment done koro"` |
+| **Delete / Remove** | `"Hey Kiuee, delete homework"` / `"remove task #3"` / `"note delete koro"` |
+| **Bulk Cleanup** | `"Hey Kiuee, clear all expired tasks"` / `"clear completed tasks"` |
+| **Snooze / Move** | `"Hey Kiuee, snooze project presentation by 20 minutes"` |
+| **Pending Check** | `"Hey Kiuee, what tasks are pending?"` / `"koyta task baki ache?"` |
+| **Daily Briefing** | `"Hey Kiuee, give me my daily briefing"` |
+
+> 📖 See the full command reference in [`docs/KIUEE_VOICE_GUIDE.md`](docs/KIUEE_VOICE_GUIDE.md).
+
+---
+
