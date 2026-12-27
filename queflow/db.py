@@ -480,3 +480,9 @@ class TaskRepository:
                 (int(limit),),
             ).fetchall()
         return [dict(r) for r in reversed(rows)]
+
+    def clear_assistant_logs(self) -> int:
+        """Delete all saved chatbot conversation messages."""
+        with self._connect() as conn:
+            cur = conn.execute("DELETE FROM assistant_logs")
+            return int(cur.rowcount or 0)

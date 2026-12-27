@@ -18,12 +18,35 @@ PRIORITY_KEYWORDS = {
 }
 
 CATEGORY_KEYWORDS = {
-    "study": ("assignment", "lab", "labreport", "exam", "quiz", "homework", "lecture", "thesis", "study", "class", "report", "presentation"),
+    "study": (
+        "assignment",
+        "lab",
+        "labreport",
+        "exam",
+        "quiz",
+        "homework",
+        "lecture",
+        "thesis",
+        "study",
+        "class",
+        "report",
+        "presentation",
+    ),
     "work": ("meeting", "deploy", "client", "project", "standup", "email", "review", "sprint", "office", "deadline"),
     "health": ("workout", "gym", "doctor", "medicine", "walk", "sleep", "water", "run", "health"),
     "finance": ("bill", "pay", "payment", "invoice", "bank", "rent", "budget", "tax"),
     "personal": ("call", "buy", "grocery", "groceries", "family", "clean", "shop", "shopping", "friend"),
 }
+
+QUESTION_START_RE = re.compile(
+    r"^(?:what|whats|what's|who|where|when|why|how|is|are|was|were|can|could|would|should|do|does|did|tell\s+me\s+about|explain)\b",
+    re.I,
+)
+
+TASK_WORD_RE = re.compile(
+    r"\b(tasks?|todos?|to-dos?|pending|upcoming|due|overdue|expired|completed|done|finished|remaining|left|baki|schedule|list|queue|kaj|kormo|deadline|deadlines)\b",
+    re.I,
+)
 
 
 def parse_command_nlu(
@@ -31,7 +54,7 @@ def parse_command_nlu(
     reference: Optional[datetime] = None,
     default_reminder_minutes: int = 15,
 ) -> AgentDecision:
-    """Resolve user voice or text command into an actionable AgentDecision."""
+    """Resolve user voice or text command into an exact, concise AgentDecision."""
     ref = reference or now_local()
     wake_detected, stripped = strip_wake_word(raw_text)
     command = stripped.strip()
@@ -39,39 +62,98 @@ def parse_command_nlu(
     if not command:
         return AgentDecision(
             intent="wake_ack",
-            reply="Hey! Kiuee is listening. Tell me to add, complete, reschedule, list, or delete a task!",
+            reply="Yeah, listening.",
             wake_triggered=wake_detected,
             raw_input=raw_text,
         )
 
     lower = command.lower().strip(" ?!.")
 
-    # 1. Greeting / Identity / Help
-    if re.fullmatch(
-        r"(hi|hello|hey|assalamu alaikum|salam|yo|kemon acho|how are you|who are you|what is your name|tomar nam ki)",
-        lower,
-    ):
+    # 1. Greetings & quick conversational checks (short, natural human tone)
+    if re.fullmatch(r"(hi|hello|hey|yo|sup|helo|hii|hey there|hi there)", lower):
         return AgentDecision(
             intent="greeting",
-            reply=(
-                "Hi! I'm Kiuee, your Queflow AI Desktop & Voice Assistant. "
-                "Say 'Hey Kiuee' anytime to add tasks, mark them done, delete tasks, or check pending reminders!"
-            ),
+            reply="Hey! How can I help?",
             wake_triggered=wake_detected,
             raw_input=raw_text,
         )
 
-    if re.search(r"\b(help|commands|what can you do|ki ki korte paro|guide)\b", lower):
+    if re.fullmatch(r"(assalamu alaikum|salam|salaam|as-salamu alaykum)", lower):
+        return AgentDecision(
+            intent="greeting",
+            reply="Walaikum assalam! Ki korte hobe bolo?",
+            wake_triggered=wake_detected,
+            raw_input=raw_text,
+        )
+
+    if re.fullmatch(r"(how are you|how r u|how are you doing|whats up|what's up)", lower):
+        return AgentDecision(
+            intent="greeting",
+            reply="Doing good! What do you need?",
+            wake_triggered=wake_detected,
+            raw_input=raw_text,
+        )
+
+    if re.fullmatch(r"(kemon acho|kemon aco|ki khobor)", lower):
+        return AgentDecision(
+            intent="greeting",
+            reply="Bhalo achi! Bolo, ki help korbo?",
+            wake_triggered=wake_detected,
+            raw_input=raw_text,
+        )
+
+    if re.fullmatch(r"(thanks|thank you|thx|ty|dhonnobad|shukriya)", lower):
+        return AgentDecision(
+            intent="greeting",
+            reply="Anytime!",
+            wake_triggered=wake_detected,
+            raw_input=raw_text,
+        )
+
+    if re.fullmatch(r"(who are you|what is your name|what's your name)", lower):
+        return AgentDecision(
+            intent="greeting",
+            reply="I'm Kiuee, your Queflow assistant.",
+            wake_triggered=wake_detected,
+            raw_input=raw_text,
+        )
+
+    if re.fullmatch(r"(tomar nam ki|tumi ke|tomar naam ki)", lower):
+        return AgentDecision(
+            intent="greeting",
+            reply="Ami Kiuee, tomar Queflow assistant.",
+            wake_triggered=wake_detected,
+            raw_input=raw_text,
+        )
+
+    if re.fullmatch(r"(what time is it|current time|time now|tell me the time|what's the time)", lower):
+        return AgentDecision(
+            intent="greeting",
+            reply=f"It's {ref.strftime('%I:%M %p').lstrip('0')}.",
+            wake_triggered=wake_detected,
+            raw_input=raw_text,
+        )
+
+    if re.fullmatch(r"(koyta baje|koto baje|ekhon koyta baje|time koto)", lower):
+        return AgentDecision(
+            intent="greeting",
+            reply=f"Ekhon {ref.strftime('%I:%M %p').lstrip('0')} baje.",
+            wake_triggered=wake_detected,
+            raw_input=raw_text,
+        )
+
+    if re.fullmatch(r"(help|commands|what can you do|ki ki korte paro)", lower):
         return AgentDecision(
             intent="help",
-            reply=(
-                "Here is what I can do via voice or text:\n"
-                "• Add task: 'Hey Kiuee, add submit lab report tomorrow at 5pm high priority'\n"
-                "• Complete task: 'Mark lab report as done' or 'Complete task 2'\n"
-                "• Delete/Remove task: 'Delete assignment', 'Remove task 3', or 'Clear expired tasks'\n"
-                "• Reschedule/Snooze: 'Snooze presentation by 20 minutes' or 'Reschedule homework to tonight 9pm'\n"
-                "• Check pending/reminders: 'What tasks are pending?' or 'Give me my daily briefing'"
-            ),
+            reply="I can add, finish, snooze, reschedule, delete, or list your tasks — just ask naturally.",
+            wake_triggered=wake_detected,
+            raw_input=raw_text,
+        )
+
+    # Clear chat history command
+    if re.fullmatch(r"(clear|reset|delete)\s+(the\s+)?(chat|history|messages|conversation)", lower):
+        return AgentDecision(
+            intent="clear_chat",
             wake_triggered=wake_detected,
             raw_input=raw_text,
         )
@@ -127,7 +209,7 @@ def parse_command_nlu(
     # 4. Complete / Mark Done (English & Banglish)
     done_patterns = (
         r"^(?:please\s+)?(?:mark|set)\s+(?:the\s+)?(?:task\s+)?(?:#?(\d+)\b|(.+?))\s+(?:as\s+)?(?:done|completed?|finished)$",
-        r"^(?:please\s+)?(?:complete|finish|check\s*off|tick|done)\s+(?:the\s+)?(?:task\s+)?(?:#?(\d+)\b|(.+))$",
+        r"^(?:please\s+)?(?:complete|finish|check\s*off|tick)\s+(?:the\s+)?(?:task\s+)?(?:#?(\d+)\b|(.+))$",
     )
     for pat in done_patterns:
         m = re.match(pat, command, flags=re.I)
@@ -147,7 +229,7 @@ def parse_command_nlu(
         command,
         flags=re.I,
     )
-    if done_bn and not re.search(r"\b(show|list|dekhao|what|which)\b", lower):
+    if done_bn and not re.search(r"\b(show|list|dekhao|what|which|clear|delete|remove)\b", lower):
         target = _clean_task_target(done_bn.group(1))
         tid = int(target) if target.isdigit() else None
         return AgentDecision(
@@ -158,7 +240,7 @@ def parse_command_nlu(
             raw_input=raw_text,
         )
 
-    # 5. Snooze Task ("snooze assignment by 20 minutes")
+    # 5. Snooze Task
     snooze_m = re.match(
         r"^(?:please\s+)?snooze\s+(?:task\s+)?(?:#?(\d+)\b|(.+?))(?:(?:\s+by|\s+for)\s+(\d+)\s*(?:minutes?|mins?|m|hours?|hrs?|h))?$",
         command,
@@ -179,7 +261,7 @@ def parse_command_nlu(
             raw_input=raw_text,
         )
 
-    # 6. Reschedule / Move Task ("reschedule homework to tomorrow 6pm")
+    # 6. Reschedule / Move Task
     resched_m = re.match(
         r"^(?:please\s+)?(?:reschedule|postpone|move|shift|update\s+time\s+of)\s+(?:task\s+)?(?:#?(\d+)\b|(.+?))\s+(?:to|for|at)\s+(.+)$",
         command,
@@ -198,9 +280,9 @@ def parse_command_nlu(
             raw_input=raw_text,
         )
 
-    # 7. Query / List / Briefing / Pending Check
+    # 7. Summary / Overview
     if re.search(
-        r"\b(briefing|summary|overview|dashboard|analytics|stats|statistics|report\s+status|koyta\s+task)\b",
+        r"\b(briefing|summary|overview|stats|statistics|koyta\s+task|task\s+status)\b",
         lower,
     ) and not re.search(r"\b(add|create|schedule|delete|remove)\b", lower):
         return AgentDecision(
@@ -209,39 +291,41 @@ def parse_command_nlu(
             raw_input=raw_text,
         )
 
-    if (
-        re.search(
-            r"^(?:show|list|view|get|check|read|tell\s+me|what|which|any|how\s+many)\b",
-            lower,
-        )
-        or re.search(
-            r"\b(pending\s+tasks?|tasks?\s+are\s+pending|expired\s+tasks?|overdue\s+tasks?|completed\s+tasks?|baki\s+ache|task\s+ache|ki\s+ki\s+task|amar\s+tasks?)\b",
-            lower,
-        )
-    ) and not re.search(r"^(?:add|create|new|schedule|set|remind\s+me\s+to)\b", lower):
-        status_filter = "all"
-        if re.search(r"\b(pending|upcoming|due|baki|remaining|left)\b", lower):
-            status_filter = "pending"
-        elif re.search(r"\b(expired|overdue|missed|late)\b", lower):
-            status_filter = "expired"
-        elif re.search(r"\b(done|completed|finished)\b", lower):
-            status_filter = "done"
-        return AgentDecision(
-            intent="list_tasks",
-            filter_status=status_filter,
-            wake_triggered=wake_detected,
-            raw_input=raw_text,
-        )
+    # 8. List / Check Tasks — STRICTLY require a task/schedule keyword so general questions route to LLM
+    if TASK_WORD_RE.search(lower) and not re.match(
+        r"^(?:please\s+)?(?:add|create|new|schedule|set|remind\s+me\s+to|delete|remove|mark|complete|finish)\b",
+        lower,
+    ):
+        if (
+            re.search(
+                r"\b(show|list|view|get|check|read|what|which|any|how\s+many|baki\s+ache|task\s+ache|ki\s+ki\s+task|amar\s+tasks?|pending\s+tasks?|expired\s+tasks?|overdue\s+tasks?|completed\s+tasks?|my\s+tasks?)\b",
+                lower,
+            )
+            or re.fullmatch(r"(pending|upcoming|due|expired|overdue|completed|done|tasks|all tasks)", lower)
+        ):
+            status_filter = "all"
+            if re.search(r"\b(pending|upcoming|due|baki|remaining|left)\b", lower):
+                status_filter = "pending"
+            elif re.search(r"\b(expired|overdue|missed|late)\b", lower):
+                status_filter = "expired"
+            elif re.search(r"\b(done|completed|finished)\b", lower):
+                status_filter = "done"
+            return AgentDecision(
+                intent="list_tasks",
+                filter_status=status_filter,
+                wake_triggered=wake_detected,
+                raw_input=raw_text,
+            )
 
-    # 8. Trigger Reminder Check ("check reminders", "send notification test")
-    if re.search(r"\b(test\s+notification|check\s+reminders?|trigger\s+reminders?|notify\s+me\s+now)\b", lower):
+    # 9. Explicit Reminder Check
+    if re.search(r"\b(test\s+notification|check\s+reminders?|trigger\s+reminders?|notify\s+me\s+now|send\s+reminder)\b", lower):
         return AgentDecision(
             intent="test_reminder",
             wake_triggered=wake_detected,
             raw_input=raw_text,
         )
 
-    # 9. Add / Create / Remind Me To <Task> (English & Banglish)
+    # 10. Explicit Add / Create / Remind Me To <Task> (English & Banglish)
     add_prefixes = (
         r"^(?:please\s+)?(?:add|create|schedule|new|make|put|insert)\s+(?:a\s+)?(?:new\s+)?(?:task\s*(?:to|for|named|called)?\s*)?(.+)$",
         r"^(?:please\s+)?remind\s+me\s+(?:to\s+)?(.+)$",
@@ -259,17 +343,23 @@ def parse_command_nlu(
                 raw_text=raw_text,
             )
 
-    # Implicit task addition if wake-triggered with a clear time expression (e.g., "Hey Kiuee team meeting tomorrow at 4pm")
-    dt_probe, cleaned_probe, has_time = extract_natural_datetime(command, reference=ref)
-    if has_time and cleaned_probe and len(cleaned_probe) >= 2:
-        return _build_add_decision(
-            payload=command,
-            ref=ref,
-            default_reminder_minutes=default_reminder_minutes,
-            wake_detected=wake_detected,
-            raw_text=raw_text,
-        )
+    # 11. Implicit task addition ONLY when wake-triggered AND clearly NOT a question
+    if (
+        wake_detected
+        and not command.rstrip().endswith("?")
+        and not QUESTION_START_RE.match(command)
+    ):
+        _, cleaned_probe, has_time = extract_natural_datetime(command, reference=ref)
+        if has_time and cleaned_probe and len(cleaned_probe) >= 3:
+            return _build_add_decision(
+                payload=command,
+                ref=ref,
+                default_reminder_minutes=default_reminder_minutes,
+                wake_detected=wake_detected,
+                raw_text=raw_text,
+            )
 
+    # Route everything else (general chat, complex Bangla/Banglish, nuanced questions) to LLM
     return AgentDecision(
         intent="unknown",
         reply="",
@@ -288,7 +378,6 @@ def _build_add_decision(
 ) -> AgentDecision:
     working = payload.strip()
 
-    # Extract optional custom reminder lead: "remind 30 minutes before"
     rem_minutes = default_reminder_minutes
     rem_match = re.search(
         r"\b(?:remind(?:er)?)\s+(\d+)\s*(?:minutes?|mins?|m)\s+before\b",
@@ -299,7 +388,6 @@ def _build_add_decision(
         rem_minutes = int(rem_match.group(1))
         working = (working[: rem_match.start()] + " " + working[rem_match.end() :]).strip()
 
-    # Extract priority keywords
     priority = "medium"
     for prio_level, phrases in PRIORITY_KEYWORDS.items():
         for phrase in sorted(phrases, key=len, reverse=True):
@@ -311,7 +399,6 @@ def _build_add_decision(
         if priority != "medium":
             break
 
-    # Extract explicit category tag like "#study" or "category study"
     category: Optional[str] = None
     cat_re = re.search(
         r"(?:#(study|work|personal|health|finance|general)\b|\bcategory\s+(study|work|personal|health|finance|general)\b)",
@@ -322,11 +409,9 @@ def _build_add_decision(
         category = (cat_re.group(1) or cat_re.group(2)).lower()
         working = (working[: cat_re.start()] + " " + working[cat_re.end() :]).strip()
 
-    # Parse natural datetime
     dt, task_title, _ = extract_natural_datetime(working, reference=ref)
     task_title = _clean_task_target(task_title) or "Untitled Task"
 
-    # Auto-infer category from task title keywords if not explicitly tagged
     if not category:
         category = infer_category(task_title)
 

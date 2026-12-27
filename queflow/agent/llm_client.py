@@ -18,7 +18,7 @@ def _http_json(
     method: str = "GET",
     payload: Optional[Dict[str, Any]] = None,
     headers: Optional[Dict[str, str]] = None,
-    timeout: float = 5.0,
+    timeout: float = 12.0,
 ) -> Optional[Dict[str, Any]]:
     """Dependency-free JSON HTTP helper using stdlib urllib.request."""
     req_headers = {"Accept": "application/json"}
@@ -39,12 +39,19 @@ def _http_json(
     return None
 
 
-SYSTEM_SCHEMA_PROMPT = """You are Kiuee, the friendly AI Desktop & Task Assistant inside Queflow.
+SYSTEM_SCHEMA_PROMPT = """You are Kiuee, a calm, natural, human-sounding assistant inside Queflow (a task scheduler).
 Current local time: {now_str} ({weekday}).
-Current tasks in SQLite database:
+Existing tasks:
 {tasks_context}
 
-Understand English, Bangla, and Banglish commands. Return ONLY a single valid JSON object (no markdown fences) with these keys:
+STRICT RULES:
+1. Talk like a real helpful person — concise, direct, warm, ZERO fluff, ZERO robotic phrases, ZERO emojis.
+2. Mirror the user's language (English, Bangla, or Banglish).
+3. Answer ONLY what the user asked in 1 short sentence. Do NOT add unsolicited advice, reminders, or extra details.
+4. Only use a mutation intent (add_task, complete_task, delete_task, bulk_delete, reschedule_task, snooze_task) if the user clearly asked to change a task. For normal questions or chatting, use intent="chat".
+5. NEVER invent a task_id. Only copy an exact numeric ID from Existing tasks above, otherwise use null.
+
+Return ONLY one valid JSON object:
 {{
   "intent": "add_task" | "complete_task" | "delete_task" | "bulk_delete" | "reschedule_task" | "snooze_task" | "list_tasks" | "summary" | "chat",
   "task_id": integer or null,
@@ -56,7 +63,7 @@ Understand English, Bangla, and Banglish commands. Return ONLY a single valid JS
   "snooze_minutes": integer or null,
   "filter_status": "all" | "pending" | "done" | "expired" or null,
   "bulk_scope": "done" | "expired" or null,
-  "reply": "Short, helpful, natural spoken response from Kiuee"
+  "reply": "Exact, short, natural human reply"
 }}"""
 
 
@@ -94,26 +101,27 @@ class KiueeLLMClient:
     def active_provider_label(self) -> str:
         mode = self.config.llm_provider.lower()
         if mode in ("nlu", "offline"):
-            return "Built-in Smart NLU (Offline)"
+            return "Offline NLU"
         if mode in ("auto", "ollama"):
             model = self.detect_ollama_model()
             if model:
-                return f"Local Ollama ({model})"
+                return f"Ollama · {model}"
             if mode == "ollama":
-                return "Ollama Unavailable → Smart NLU"
+                return "Offline NLU"
         if mode in ("auto", "gemini") and self.config.gemini_api_key:
-            return f"Google Gemini ({self.config.gemini_model})"
+            return f"Gemini · {self.config.gemini_model}"
         if mode in ("auto", "openai") and self.config.openai_api_key:
-            return f"OpenAI ({self.config.openai_model})"
-        return "Built-in Smart NLU (Zero-Latency)"
+            return f"OpenAI · {self.config.openai_model}"
+        return "Offline NLU"
 
     def interpret(
         self,
         user_text: str,
         tasks: List[TaskItem],
         reference: Optional[datetime] = None,
+        history: Optional[List[Dict[str, str]]] = None,
     ) -> Optional[AgentDecision]:
-        """Query the configured LLM provider and parse structured JSON AgentDecision."""
+        """Query the configured LLM provider with short chat history and parse JSON AgentDecision."""
         mode = self.config.llm_provider.lower()
         if mode in ("nlu", "offline"):
             return None
@@ -121,13 +129,24 @@ class KiueeLLMClient:
         ref = reference or now_local()
         system_prompt = self._build_system_prompt(tasks, ref)
 
+        messages: List[Dict[str, str]] = [{"role": "system", "content": system_prompt}]
+        if history:
+            for turn in history[-4:]:
+                u_msg = str(turn.get("user_text") or "").strip()
+                a_msg = str(turn.get("assistant_reply") or "").strip()
+                if u_msg:
+                    messages.append({"role": "user", "content": u_msg})
+                if a_msg:
+                    messages.append({"role": "assistant", "content": a_msg})
+        messages.append({"role": "user", "content": user_text})
+
         raw_json: Optional[str] = None
         used_provider = ""
 
         if mode in ("auto", "ollama"):
             model = self.detect_ollama_model()
             if model:
-                raw_json = self._call_ollama(model, system_prompt, user_text)
+                raw_json = self._call_ollama(model, messages)
                 used_provider = f"ollama:{model}"
 
         if raw_json is None and mode in ("auto", "gemini") and self.config.gemini_api_key:
@@ -135,7 +154,7 @@ class KiueeLLMClient:
             used_provider = f"gemini:{self.config.gemini_model}"
 
         if raw_json is None and mode in ("auto", "openai") and self.config.openai_api_key:
-            raw_json = self._call_openai(system_prompt, user_text)
+            raw_json = self._call_openai(messages)
             used_provider = f"openai:{self.config.openai_model}"
 
         if not raw_json:
@@ -145,10 +164,15 @@ class KiueeLLMClient:
         if not parsed or "intent" not in parsed:
             return None
 
+        intent = str(parsed.get("intent") or "chat")
+        valid_ids = {t.id for t in tasks}
+        raw_tid = _safe_int(parsed.get("task_id"))
+        safe_tid = raw_tid if (raw_tid in valid_ids and intent != "add_task") else None
+
         return AgentDecision(
-            intent=str(parsed.get("intent") or "chat"),
-            reply=str(parsed.get("reply") or ""),
-            task_id=_safe_int(parsed.get("task_id")),
+            intent=intent,
+            reply=str(parsed.get("reply") or "").strip(),
+            task_id=safe_tid,
             task_name=_safe_str(parsed.get("task_name")),
             target_query=_safe_str(parsed.get("target_query")) or _safe_str(parsed.get("task_name")),
             scheduled_time=_safe_str(parsed.get("scheduled_time")),
@@ -163,10 +187,10 @@ class KiueeLLMClient:
 
     def _build_system_prompt(self, tasks: List[TaskItem], ref: datetime) -> str:
         if not tasks:
-            ctx = "(No tasks scheduled yet)"
+            ctx = "(none)"
         else:
             lines = [
-                f"- ID #{t.id}: '{t.task}' | time={t.time} | status={t.status_key(ref)} | priority={t.priority}"
+                f"- #{t.id}: '{t.task}' | {t.time} | {t.status_key(ref)} | {t.priority}"
                 for t in tasks[:25]
             ]
             ctx = "\n".join(lines)
@@ -176,7 +200,7 @@ class KiueeLLMClient:
             tasks_context=ctx,
         )
 
-    def _call_ollama(self, model: str, system_prompt: str, user_text: str) -> Optional[str]:
+    def _call_ollama(self, model: str, messages: List[Dict[str, str]]) -> Optional[str]:
         data = _http_json(
             f"{self.config.ollama_base_url.rstrip('/')}/api/chat",
             method="POST",
@@ -185,11 +209,8 @@ class KiueeLLMClient:
                 "stream": False,
                 "format": "json",
                 "think": False,
-                "options": {"temperature": 0.1, "num_predict": 240},
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_text},
-                ],
+                "options": {"temperature": 0.2, "num_predict": 180},
+                "messages": messages,
             },
             timeout=self.config.llm_timeout_seconds,
         )
@@ -209,7 +230,7 @@ class KiueeLLMClient:
                 "systemInstruction": {"parts": [{"text": system_prompt}]},
                 "contents": [{"role": "user", "parts": [{"text": user_text}]}],
                 "generationConfig": {
-                    "temperature": 0.1,
+                    "temperature": 0.2,
                     "responseMimeType": "application/json",
                 },
             },
@@ -223,19 +244,16 @@ class KiueeLLMClient:
                     return parts[0].get("text")
         return None
 
-    def _call_openai(self, system_prompt: str, user_text: str) -> Optional[str]:
+    def _call_openai(self, messages: List[Dict[str, str]]) -> Optional[str]:
         data = _http_json(
             f"{self.config.openai_base_url.rstrip('/')}/chat/completions",
             method="POST",
             headers={"Authorization": f"Bearer {self.config.openai_api_key}"},
             payload={
                 "model": self.config.openai_model,
-                "temperature": 0.1,
+                "temperature": 0.2,
                 "response_format": {"type": "json_object"},
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_text},
-                ],
+                "messages": messages,
             },
             timeout=self.config.llm_timeout_seconds,
         )

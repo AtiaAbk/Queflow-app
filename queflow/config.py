@@ -56,7 +56,7 @@ class KiueeConfig:
         default_factory=lambda: os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
     )
     openai_model: str = field(default_factory=lambda: os.getenv("OPENAI_MODEL", "gpt-4o-mini"))
-    llm_timeout_seconds: float = float(os.getenv("KIUEE_LLM_TIMEOUT", "6.0"))
+    llm_timeout_seconds: float = float(os.getenv("KIUEE_LLM_TIMEOUT", "15.0"))
 
     # Voice settings
     tts_enabled: bool = field(

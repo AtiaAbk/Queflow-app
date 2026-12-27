@@ -1,7 +1,6 @@
 """
-Queflow v2.0 Desktop & Mobile-Ready Dashboard.
-Combines the colorful, intuitive, visible layout of the original Queflow with
-shadow-separated elevation, custom vector symbols, and seamless 'Hey Kiuee' voice/text control.
+Queflow v2.0 — Sleek, airy, shadow-elevated 2-column Desktop & Mobile-Ready Dashboard
+with a dedicated live Kiuee Chatbot and Spacebar push-to-talk + spoken voice replies.
 """
 
 from __future__ import annotations
@@ -21,48 +20,19 @@ from queflow.models import TaskItem, now_local
 from queflow.notifications.notifier import DesktopNotifier
 from queflow.notifications.scheduler import ensure_background_daemon
 from queflow.ui.styles import QUEFLOW_CSS
-from queflow.voice.browser_widget import build_kiuee_voice_orb_html
+from queflow.voice.browser_widget import build_kiuee_voice_bridge_html
 from queflow.voice.tts import VoiceSpeaker
 
 
-# Clean rounded vector symbols (zero cartoon emojis)
-SVG_LOGO = (
-    '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+SVG_BOLT = (
+    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
     'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'
     '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>'
 )
-SVG_CLOCK = (
-    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-    'stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
-)
-SVG_SPARK = (
+SVG_CHAT_AVATAR = (
     '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
     'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'
-    '<path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>'
-)
-SVG_PLUS = (
-    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-    'stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
-)
-SVG_LIST = (
-    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-    'stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>'
-)
-SVG_CHECK = (
-    '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-    'stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>'
-)
-SVG_HOURGLASS = (
-    '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-    'stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>'
-)
-SVG_ALERT = (
-    '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-    'stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>'
-)
-SVG_CHART = (
-    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-    'stroke-width="2.2" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>'
+    '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'
 )
 
 
@@ -73,10 +43,10 @@ def _init_background_services(db_path: str):
 
 
 def render_queflow_app(db_path: Optional[str] = None) -> None:
-    """Render the complete, colorful, user-friendly Queflow Desktop & Mobile App UI."""
+    """Render the sleek Queflow Desktop & Voice Chatbot workspace."""
     st.set_page_config(
         page_title="Queflow",
-        layout="centered",
+        layout="wide",
         initial_sidebar_state="collapsed",
     )
     st.markdown(QUEFLOW_CSS, unsafe_allow_html=True)
@@ -85,16 +55,17 @@ def render_queflow_app(db_path: Optional[str] = None) -> None:
     repo = TaskRepository(cfg.db_path)
     daemon = _init_background_services(cfg.db_path)
 
+    # Session defaults
     if "kiuee_provider" not in st.session_state:
         st.session_state.kiuee_provider = cfg.llm_provider
+    if "kiuee_stt_lang" not in st.session_state:
+        st.session_state.kiuee_stt_lang = "en-US"
     if "kiuee_tts" not in st.session_state:
-        st.session_state.kiuee_tts = cfg.tts_enabled
+        st.session_state.kiuee_tts = True
     if "kiuee_desktop_tts" not in st.session_state:
         st.session_state.kiuee_desktop_tts = False
     if "kiuee_os_notif" not in st.session_state:
         st.session_state.kiuee_os_notif = cfg.notifications_enabled
-    if "kiuee_last_reply" not in st.session_state:
-        st.session_state.kiuee_last_reply = ""
     if "startup_checked" not in st.session_state:
         st.session_state.startup_checked = True
         new_alerts = daemon.check_once(include_pending_digest=True, os_alert=cfg.notifications_enabled)
@@ -102,6 +73,7 @@ def render_queflow_app(db_path: Optional[str] = None) -> None:
             st.toast(f"{alert.title}: {alert.message}")
 
     cfg.llm_provider = st.session_state.kiuee_provider
+    cfg.stt_language = st.session_state.kiuee_stt_lang
     cfg.tts_enabled = st.session_state.kiuee_tts
     cfg.notifications_enabled = st.session_state.kiuee_os_notif
     daemon.config.notifications_enabled = cfg.notifications_enabled
@@ -111,7 +83,7 @@ def render_queflow_app(db_path: Optional[str] = None) -> None:
     notifier = DesktopNotifier(repo=repo, config=cfg)
     desktop_speaker = VoiceSpeaker(enabled=st.session_state.kiuee_desktop_tts)
 
-    _render_sidebar(repo, agent, notifier, daemon)
+    _render_sidebar(repo, agent, notifier)
 
     ref = now_local()
     metrics = repo.get_metrics(ref)
@@ -120,351 +92,333 @@ def render_queflow_app(db_path: Optional[str] = None) -> None:
     pending_cnt = int(metrics["pending"])
     expired_cnt = int(metrics["expired"])
 
-    # ── 1. HERO HEADER (Upgraded Queflow signature header) ──
+    # ── SLIM TOP HEADER ──
+    engine_label = html.escape(agent.llm.active_provider_label())
     st.markdown(
         f"""
-        <div class="qf-hero">
-            <div class="qf-brand-wrap">
-                <div class="qf-logo-box">{SVG_LOGO}</div>
-                <div>
-                    <h1 class="qf-title"><span>Queflow</span></h1>
-                    <div class="qf-sub">Smart Task Scheduler &amp; Voice Companion</div>
-                </div>
+        <div class="qf-topbar">
+            <div class="qf-brand">
+                <span class="qf-logo">{SVG_BOLT}</span>
+                <span class="qf-wordmark"><span>Queflow</span></span>
             </div>
-            <div class="qf-meta-pills">
-                <div class="qf-clock-pill">{SVG_CLOCK}<span>{ref.strftime("%b %d, %Y  •  %I:%M %p")}</span></div>
-                <div class="qf-engine-pill"><span class="qf-pulse-dot"></span><span>Kiuee Assistant Ready</span></div>
+            <div class="qf-top-meta">
+                <span class="qf-clock">{ref.strftime("%b %d  ·  %I:%M %p").lstrip("0")}</span>
+                <span class="qf-live"><span class="qf-dot"></span>{engine_label}</span>
             </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    # ── 2. COLORFUL KPI OVERVIEW CARDS (Immediately visible at a glance!) ──
+    # ── BALANCED 2-COLUMN DESKTOP WORKSPACE ──
+    left_col, right_col = st.columns([1.48, 1.0], gap="large")
+
+    with left_col:
+        _render_tasks_pane(repo, ref, total, done_cnt, pending_cnt, expired_cnt, metrics)
+
+    with right_col:
+        _render_kiuee_chat_pane(repo, agent, desktop_speaker)
+
+
+def _render_tasks_pane(
+    repo: TaskRepository,
+    ref: datetime,
+    total: int,
+    done_cnt: int,
+    pending_cnt: int,
+    expired_cnt: int,
+    metrics: dict,
+) -> None:
+    # Compact colorful horizontal stat strip
     st.markdown(
         f"""
-        <div class="qf-kpi-grid">
-            <div class="qf-kpi-card kpi-blue">
-                <div class="qf-kpi-icon">{SVG_LIST}</div>
-                <div class="qf-kpi-label">Total Tasks</div>
-                <div class="qf-kpi-val">{total}</div>
-            </div>
-            <div class="qf-kpi-card kpi-mint">
-                <div class="qf-kpi-icon">{SVG_CHECK}</div>
-                <div class="qf-kpi-label">Completed</div>
-                <div class="qf-kpi-val">{done_cnt}</div>
-            </div>
-            <div class="qf-kpi-card kpi-amber">
-                <div class="qf-kpi-icon">{SVG_HOURGLASS}</div>
-                <div class="qf-kpi-label">Pending</div>
-                <div class="qf-kpi-val">{pending_cnt}</div>
-            </div>
-            <div class="qf-kpi-card kpi-coral">
-                <div class="qf-kpi-icon">{SVG_ALERT}</div>
-                <div class="qf-kpi-label">Expired</div>
-                <div class="qf-kpi-val">{expired_cnt}</div>
-            </div>
+        <div class="qf-stats">
+            <div class="qf-stat st-blue"><span class="qf-stat-lbl">Total</span><span class="qf-stat-num">{total}</span></div>
+            <div class="qf-stat st-mint"><span class="qf-stat-lbl">Done</span><span class="qf-stat-num">{done_cnt}</span></div>
+            <div class="qf-stat st-amber"><span class="qf-stat-lbl">Pending</span><span class="qf-stat-num">{pending_cnt}</span></div>
+            <div class="qf-stat st-coral"><span class="qf-stat-lbl">Expired</span><span class="qf-stat-num">{expired_cnt}</span></div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    # Active pending reminder banner (only shown when pending tasks exist)
+    # Subtle next-up strip when pending tasks exist
     pending_tasks = repo.list_tasks(status="pending", reference=ref)
     if pending_tasks:
-        next_due = pending_tasks[0]
+        nxt = pending_tasks[0]
         st.markdown(
             f"""
-            <div class="qf-reminder-card">
-                <span>Up Next: <strong>{html.escape(next_due.task)}</strong> &bull; {next_due.scheduled_dt.strftime("%b %d, %I:%M %p")}</span>
-                <span class="qf-reminder-badge">{next_due.human_countdown(ref)}</span>
+            <div class="qf-next-strip">
+                <span>Next: <strong>{html.escape(nxt.task)}</strong></span>
+                <span class="qf-next-time">{nxt.human_countdown(ref)}</span>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-    # ── 3. VISIBLE VOICE & QUICK COMMAND ASSISTANT ("Hey Kiuee") ──
-    st.markdown(
-        f'<div class="qf-section-title"><span class="qf-sec-icon sec-violet">{SVG_SPARK}</span><span>Voice &amp; Smart Command</span></div>',
-        unsafe_allow_html=True,
-    )
-
-    components.html(
-        build_kiuee_voice_orb_html(
-            last_spoken_reply=st.session_state.kiuee_last_reply,
-            tts_enabled=st.session_state.kiuee_tts,
-        ),
-        height=102,
-    )
-
-    with st.form("kiuee_command_form", clear_on_submit=True):
-        c_in, c_btn = st.columns([4.1, 1.2])
-        with c_in:
-            user_cmd = st.text_input(
-                "Ask Kiuee",
-                placeholder='Type or say: "Add math assignment tomorrow at 5pm" or "Finish homework"',
-                label_visibility="collapsed",
-            )
-        with c_btn:
-            cmd_submitted = st.form_submit_button("Ask Kiuee", use_container_width=True)
-
-        if cmd_submitted and user_cmd.strip():
-            decision = agent.handle_command(user_cmd.strip(), source="app")
-            if decision:
-                st.session_state.kiuee_last_reply = decision.reply
-                if st.session_state.kiuee_desktop_tts:
-                    desktop_speaker.speak(decision.reply, block=False)
-                st.rerun()
-
-    # Friendly 1-tap quick buttons
-    qc1, qc2, qc3, qc4 = st.columns(4)
-    triggered_quick: Optional[str] = None
-    if qc1.button("Show Pending", use_container_width=True):
-        triggered_quick = "Hey Kiuee, what tasks are pending?"
-    if qc2.button("Daily Summary", use_container_width=True):
-        triggered_quick = "Hey Kiuee, give me my daily briefing"
-    if qc3.button("Clear Completed", use_container_width=True):
-        triggered_quick = "Hey Kiuee, clear completed tasks"
-    if qc4.button("Send Reminder", use_container_width=True):
-        notifier.notify(
-            title="Queflow Reminder",
-            message=f"{pending_cnt} pending, {done_cnt} completed, {expired_cnt} expired.",
-            kind="manual_reminder",
-            speak_text=f"You currently have {pending_cnt} pending tasks in Queflow.",
-            os_alert=True,
-        )
-        st.session_state.kiuee_last_reply = f"Desktop notification sent ({pending_cnt} pending tasks)."
-        st.rerun()
-
-    if triggered_quick:
-        decision = agent.handle_command(triggered_quick, source="quick_button")
-        if decision:
-            st.session_state.kiuee_last_reply = decision.reply
-            if st.session_state.kiuee_desktop_tts:
-                desktop_speaker.speak(decision.reply, block=False)
-            st.rerun()
-
-    if st.session_state.kiuee_last_reply:
-        st.markdown(
-            f"""
-            <div class="qf-reply-card">
-                <span class="qf-reply-chip">Kiuee</span>
-                <span>{html.escape(st.session_state.kiuee_last_reply)}</span>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-    # ── 4. VISIBLE, CHILD-FRIENDLY "ADD NEW TASK" CARD ──
-    st.markdown(
-        f'<div class="qf-section-title"><span class="qf-sec-icon sec-blue">{SVG_PLUS}</span><span>Add New Task</span></div>',
-        unsafe_allow_html=True,
-    )
-    with st.form("add_task_form", clear_on_submit=True):
-        name = st.text_input("Task Name", placeholder="What do you want to get done?")
-        r1_c1, r1_c2, r1_c3, r1_c4 = st.columns([1.35, 1.25, 1.1, 1.1])
-        with r1_c1:
-            date_val = st.date_input("Date", value=ref.date())
-        with r1_c2:
+    # Compact inline Quick Add bar
+    with st.form("quick_add_form", clear_on_submit=True):
+        qa1, qa2, qa3, qa4 = st.columns([2.5, 1.25, 1.05, 0.72])
+        with qa1:
+            q_name = st.text_input("New task", placeholder="Add a new task...", label_visibility="collapsed")
+        with qa2:
+            q_date = st.date_input("Date", value=ref.date(), label_visibility="collapsed")
+        with qa3:
             default_time = (ref + timedelta(hours=1)).replace(second=0, microsecond=0).time()
-            time_val = st.time_input("Time", value=default_time, step=timedelta(minutes=5))
-        with r1_c3:
-            prio_val = st.selectbox(
-                "Priority",
-                options=[p.capitalize() for p in PRIORITIES],
-                index=1,
-            )
-        with r1_c4:
-            cat_val = st.selectbox(
-                "Category",
-                options=[c.capitalize() for c in CATEGORIES],
-                index=0,
-            )
+            q_time = st.time_input("Time", value=default_time, step=timedelta(minutes=5), label_visibility="collapsed")
+        with qa4:
+            q_submit = st.form_submit_button("+ Add", use_container_width=True)
 
-        submitted = st.form_submit_button("+ Add Task", use_container_width=True)
-        if submitted:
-            if not name.strip():
-                st.error("Please enter a task name.")
+        if q_submit:
+            if not q_name.strip():
+                st.toast("Enter a task name first.")
             else:
-                task_dt = datetime.combine(date_val, time_val)
-                if task_dt < now_local():
-                    st.error("Please pick a future time.")
+                dt = datetime.combine(q_date, q_time)
+                if dt < now_local():
+                    st.toast("Please pick a future time.")
                 else:
-                    created = repo.add_task(
-                        name=name,
-                        task_time=task_dt,
-                        priority=prio_val.lower(),
-                        category=cat_val.lower(),
-                    )
-                    st.session_state.kiuee_last_reply = (
-                        f"Added '{created.task}' for {created.scheduled_dt.strftime('%b %d at %I:%M %p')}."
-                    )
+                    repo.add_task(name=q_name, task_time=dt)
                     st.rerun()
 
-    # ── 5. INTERACTIVE TASK LIST (All controls visible & easy to tap) ──
-    st.markdown(
-        f'<div class="qf-section-title"><span class="qf-sec-icon sec-mint">{SVG_LIST}</span><span>Your Tasks</span></div>',
-        unsafe_allow_html=True,
-    )
+    # Compact tab switch: Tasks | Analytics
+    tab_tasks, tab_stats = st.tabs(["Tasks", "Analytics"])
 
-    flt_col1, flt_col2 = st.columns([3.1, 1.9])
-    with flt_col1:
-        view_choice = st.pills(
-            "Filter Tasks",
-            options=["All", "Pending", "Completed", "Expired"],
-            default="All",
-            label_visibility="collapsed",
-        )
-    with flt_col2:
-        search_q = st.text_input(
-            "Search",
-            placeholder="Search tasks...",
-            label_visibility="collapsed",
-        )
-
-    status_map = {
-        "All": "all",
-        "Pending": "pending",
-        "Completed": "done",
-        "Expired": "expired",
-        None: "all",
-    }
-    tasks_to_show = repo.list_tasks(
-        status=status_map.get(view_choice, "all"),
-        search=search_q,
-        reference=ref,
-    )
-
-    if not tasks_to_show:
-        st.markdown(
-            '<div class="qf-empty-state">No tasks here yet — add one above or say <strong>"Hey Kiuee"</strong>!</div>',
-            unsafe_allow_html=True,
-        )
-    else:
-        for item in tasks_to_show:
-            _render_task_item(repo, item, ref)
-
-    # ── 6. VISIBLE ANALYTICS & PROGRESS SECTION (Just like upgraded original Queflow) ──
-    st.markdown(
-        f'<div class="qf-section-title"><span class="qf-sec-icon sec-amber">{SVG_CHART}</span><span>Progress &amp; Analytics</span></div>',
-        unsafe_allow_html=True,
-    )
-
-    if total > 0:
-        st.progress(
-            min(1.0, done_cnt / total),
-            text=f"Overall Progress: {metrics['completion_rate']}% ({done_cnt} of {total} tasks completed)",
-        )
-        ch1, ch2 = st.columns([3.2, 1.8])
-        with ch1:
-            df_status = pd.DataFrame(
-                {
-                    "Status": ["Completed", "Pending", "Expired"],
-                    "Tasks": [done_cnt, pending_cnt, expired_cnt],
-                }
-            ).set_index("Status")
-            st.bar_chart(df_status, color="#38bdf8", height=220)
-        with ch2:
-            all_rows = [t.to_dict() for t in repo.list_tasks(reference=ref)]
-            df_export = pd.DataFrame(all_rows)
-            st.caption("Category Breakdown")
-            st.bar_chart(df_export["category"].value_counts(), color="#34d399", height=165)
-            st.download_button(
-                "Download CSV",
-                data=df_export.to_csv(index=False).encode("utf-8"),
-                file_name=f"queflow_tasks_{ref.strftime('%Y%m%d')}.csv",
-                mime="text/csv",
-                use_container_width=True,
+    with tab_tasks:
+        f1, f2 = st.columns([2.6, 1.5])
+        with f1:
+            view_filter = st.pills(
+                "Filter",
+                options=["All", "Pending", "Done", "Expired"],
+                default="All",
+                label_visibility="collapsed",
             )
-    else:
-        st.markdown(
-            '<div class="qf-empty-state">Add tasks to see your live completion charts.</div>',
-            unsafe_allow_html=True,
+        with f2:
+            search_q = st.text_input(
+                "Search",
+                placeholder="Search...",
+                label_visibility="collapsed",
+            )
+
+        status_map = {
+            "All": "all",
+            "Pending": "pending",
+            "Done": "done",
+            "Expired": "expired",
+            None: "all",
+        }
+        items = repo.list_tasks(
+            status=status_map.get(view_filter, "all"),
+            search=search_q,
+            reference=ref,
         )
 
+        if not items:
+            st.markdown('<div class="qf-empty">No tasks in this view.</div>', unsafe_allow_html=True)
+        else:
+            for item in items:
+                _render_compact_task_row(repo, item, ref)
 
-def _render_task_item(repo: TaskRepository, item: TaskItem, ref: datetime) -> None:
+    with tab_stats:
+        if total == 0:
+            st.markdown('<div class="qf-empty">No analytics yet.</div>', unsafe_allow_html=True)
+        else:
+            st.progress(
+                min(1.0, done_cnt / total),
+                text=f"{metrics['completion_rate']}% completed ({done_cnt}/{total})",
+            )
+            c1, c2 = st.columns(2)
+            df_all = pd.DataFrame([t.to_dict() for t in repo.list_tasks(reference=ref)])
+            with c1:
+                st.caption("By Status")
+                df_status = pd.DataFrame(
+                    {"Status": ["Done", "Pending", "Expired"], "Count": [done_cnt, pending_cnt, expired_cnt]}
+                ).set_index("Status")
+                st.bar_chart(df_status, color="#38bdf8", height=200)
+            with c2:
+                st.caption("By Category")
+                st.bar_chart(df_all["category"].value_counts(), color="#34d399", height=200)
+            st.download_button(
+                "Export CSV",
+                data=df_all.to_csv(index=False).encode("utf-8"),
+                file_name=f"queflow_{ref.strftime('%Y%m%d')}.csv",
+                mime="text/csv",
+            )
+
+
+def _render_compact_task_row(repo: TaskRepository, item: TaskItem, ref: datetime) -> None:
     s_key = item.status_key(ref)
-    status_word = "Completed" if s_key == "done" else "Expired" if s_key == "expired" else "Pending"
-    title_cls = "qf-task-title done-text" if item.is_done else "qf-task-title"
+    title_cls = "qf-t-title done" if item.is_done else "qf-t-title"
+    prio_badge = (
+        f'<span class="qf-tag tag-{item.priority}">{html.escape(item.priority)}</span>'
+        if item.priority in ("urgent", "high", "low")
+        else ""
+    )
+    cat_badge = (
+        f'<span class="qf-tag tag-cat">{html.escape(item.category)}</span>'
+        if item.category and item.category != "general"
+        else ""
+    )
+    due_txt = item.human_countdown(ref)
+    date_txt = item.scheduled_dt.strftime("%b %d, %I:%M %p").lstrip("0")
 
-    card_col, btn_col = st.columns([3.4, 1.9])
-    with card_col:
+    row_l, row_r = st.columns([3.55, 1.45])
+    with row_l:
         st.markdown(
             f"""
-            <div class="qf-task-card">
-                <div class="qf-accent-bar bar-{s_key}"></div>
-                <div class="qf-task-body">
-                    <div class="qf-task-top">
-                        <span class="{title_cls}">{html.escape(item.task)}</span>
-                        <span class="qf-status-pill st-{s_key}">{status_word}</span>
-                        <span class="qf-chip chip-{item.priority}">{html.escape(item.priority)}</span>
-                        <span class="qf-chip chip-cat">{html.escape(item.category)}</span>
-                    </div>
-                    <div class="qf-task-meta">
-                        <span>{item.scheduled_dt.strftime("%b %d, %Y • %I:%M %p")}</span>
-                        <span>&bull;</span>
-                        <strong>{item.human_countdown(ref)}</strong>
-                    </div>
+            <div class="qf-task">
+                <div class="qf-bar bar-{s_key}"></div>
+                <div class="qf-t-main">
+                    <div class="{title_cls}"><span>{html.escape(item.task)}</span>{prio_badge}{cat_badge}</div>
+                    <div class="qf-t-sub">{date_txt} &middot; <span class="due-{s_key}">{due_txt}</span></div>
                 </div>
             </div>
             """,
             unsafe_allow_html=True,
         )
-
-    with btn_col:
+    with row_r:
         b1, b2, b3 = st.columns(3)
         with b1:
             if not item.is_done:
-                if st.button("✓ Done", key=f"dn_{item.id}", type="primary", use_container_width=True):
+                if st.button("✓", key=f"dn_{item.id}", help="Mark done", use_container_width=True):
                     repo.mark_done(item.id, done=True)
                     st.rerun()
             else:
-                if st.button("Undo", key=f"un_{item.id}", use_container_width=True):
+                if st.button("↺", key=f"un_{item.id}", help="Undo done", use_container_width=True):
                     repo.mark_done(item.id, done=False)
                     st.rerun()
         with b2:
             if not item.is_done:
-                if st.button("+15m", key=f"sn_{item.id}", help="Add 15 minutes", use_container_width=True):
+                if st.button("+15", key=f"sn_{item.id}", help="Snooze 15 min", use_container_width=True):
                     repo.snooze_task(item.id, minutes=15)
                     st.rerun()
+            else:
+                st.write("")
         with b3:
-            if st.button("Delete", key=f"dl_{item.id}", use_container_width=True):
+            if st.button("×", key=f"dl_{item.id}", help="Delete", use_container_width=True):
                 repo.delete_task(item.id)
                 st.rerun()
+
+
+def _render_kiuee_chat_pane(
+    repo: TaskRepository,
+    agent: KiueeAgent,
+    desktop_speaker: VoiceSpeaker,
+) -> None:
+    # Chat header bar
+    h_left, h_right = st.columns([3.5, 1.0])
+    with h_left:
+        st.markdown(
+            f"""
+            <div class="qf-chat-head">
+                <div class="qf-chat-id">
+                    <span class="qf-avatar">{SVG_CHAT_AVATAR}</span>
+                    <div>
+                        <div class="qf-chat-name">Kiuee</div>
+                        <div class="qf-chat-sub">Voice &amp; text assistant</div>
+                    </div>
+                </div>
+                <span class="qf-dot"></span>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with h_right:
+        if st.button("Clear", key="clr_chat_btn", help="Clear conversation", use_container_width=True):
+            repo.clear_assistant_logs()
+            st.rerun()
+
+    # Scrollable conversation history
+    logs = repo.list_assistant_logs(limit=30)
+    latest_id = int(logs[-1]["id"]) if logs else 0
+    latest_reply = str(logs[-1]["assistant_reply"]) if logs else ""
+
+    with st.container(height=360, border=True):
+        if not logs:
+            st.markdown(
+                '<div class="qf-chat-empty"><span>Press <strong>Space</strong> and talk, or type below.</span></div>',
+                unsafe_allow_html=True,
+            )
+        else:
+            bubbles = ['<div class="qf-msg-list">']
+            for entry in logs:
+                u_txt = html.escape(str(entry["user_text"]))
+                a_txt = html.escape(str(entry["assistant_reply"]))
+                bubbles.append(f'<div class="qf-bubble-row-user"><div class="qf-bubble-user">{u_txt}</div></div>')
+                bubbles.append(f'<div class="qf-bubble-row-bot"><div class="qf-bubble-bot">{a_txt}</div></div>')
+            bubbles.append("</div>")
+            st.markdown("".join(bubbles), unsafe_allow_html=True)
+
+    # Compact Spacebar push-to-talk + Wake word + Auto-TTS voice bridge
+    components.html(
+        build_kiuee_voice_bridge_html(
+            latest_log_id=latest_id,
+            latest_reply=latest_reply,
+            tts_enabled=st.session_state.kiuee_tts,
+            stt_lang=st.session_state.kiuee_stt_lang,
+        ),
+        height=52,
+    )
+
+    # Chat message composer
+    with st.form("kiuee_chat_form", clear_on_submit=True):
+        c_in, c_btn = st.columns([3.8, 1.0])
+        with c_in:
+            user_msg = st.text_input(
+                "Message Kiuee",
+                placeholder="Message Kiuee...",
+                label_visibility="collapsed",
+            )
+        with c_btn:
+            sent = st.form_submit_button("Send", use_container_width=True)
+
+        if sent and user_msg.strip():
+            decision = agent.handle_command(user_msg.strip(), source="chat")
+            if decision and st.session_state.kiuee_desktop_tts:
+                desktop_speaker.speak(decision.reply, block=False)
+            st.rerun()
+
+    st.markdown(
+        '<div class="qf-chat-hint">Hold or tap <strong>Space</strong> outside inputs to speak &middot; Enter to send</div>',
+        unsafe_allow_html=True,
+    )
 
 
 def _render_sidebar(
     repo: TaskRepository,
     agent: KiueeAgent,
     notifier: DesktopNotifier,
-    daemon,
 ) -> None:
     with st.sidebar:
-        st.markdown("### Assistant Settings")
+        st.markdown("#### Settings")
 
-        provider_choice = st.selectbox(
-            "AI Mode",
-            options=["auto", "ollama", "nlu", "gemini", "openai"],
-            index=["auto", "ollama", "nlu", "gemini", "openai"].index(
-                st.session_state.kiuee_provider
-                if st.session_state.kiuee_provider in ("auto", "ollama", "nlu", "gemini", "openai")
-                else "auto"
+        st.session_state.kiuee_stt_lang = st.selectbox(
+            "Voice Language",
+            options=["en-US", "bn-BD"],
+            format_func=lambda x: "English (US)" if x == "en-US" else "Bangla (BD)",
+            index=0 if st.session_state.kiuee_stt_lang == "en-US" else 1,
+        )
+
+        provider_opts = ["auto", "ollama", "nlu", "gemini", "openai"]
+        st.session_state.kiuee_provider = st.selectbox(
+            "AI Engine",
+            options=provider_opts,
+            index=provider_opts.index(
+                st.session_state.kiuee_provider if st.session_state.kiuee_provider in provider_opts else "auto"
             ),
         )
-        st.session_state.kiuee_provider = provider_choice
-        st.caption(f"Connected: {agent.llm.active_provider_label()}")
+        st.caption(f"Active: {agent.llm.active_provider_label()}")
 
-        st.session_state.kiuee_tts = st.toggle("Voice Replies", value=st.session_state.kiuee_tts)
-        st.session_state.kiuee_desktop_tts = st.toggle("Mac System Voice", value=st.session_state.kiuee_desktop_tts)
+        st.divider()
+        st.session_state.kiuee_tts = st.toggle("Voice Reply (Browser)", value=st.session_state.kiuee_tts)
+        st.session_state.kiuee_desktop_tts = st.toggle("Mac System Voice (say)", value=st.session_state.kiuee_desktop_tts)
         st.session_state.kiuee_os_notif = st.toggle("Desktop Reminders", value=st.session_state.kiuee_os_notif)
 
-        if st.button("Test Desktop Reminder", use_container_width=True):
-            metrics = repo.get_metrics()
+        if st.button("Send Test Reminder", use_container_width=True):
+            m = repo.get_metrics()
             notifier.notify(
-                title="Queflow Reminder",
-                message=f"{metrics['pending']} pending tasks • {metrics['done']} completed",
-                kind="test_alert",
+                title="Queflow",
+                message=f"{m['pending']} pending · {m['done']} done",
+                kind="test",
                 os_alert=True,
             )
-            st.toast("Notification sent to your desktop")
+            st.toast("Reminder sent")
