@@ -24,3 +24,6 @@ def sanitize_for_speech(text: str) -> str:
     return cleaned
 
 
+class VoiceSpeaker:
+    """Asynchronous non-blocking speech synthesizer for Kiuee."""
+
