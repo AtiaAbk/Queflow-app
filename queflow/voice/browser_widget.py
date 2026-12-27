@@ -306,3 +306,31 @@ def build_kiuee_voice_orb_html(
         setTimeout(() => {{ if (wakeMode) try {{ rec.start(); }} catch(e){{}} }}, 250);
       }}
     }};
+
+    try {{ rec.start(); }} catch (e) {{}}
+  }}
+
+  function stopRec() {{
+    if (rec) {{
+      try {{ rec.onend = null; rec.stop(); }} catch (e) {{}}
+      rec = null;
+    }}
+  }}
+
+  wakeBtn.addEventListener('click', () => {{
+    wakeMode = !wakeMode;
+    awaitingFollowup = false;
+    if (wakeMode) {{
+      wakeBtn.classList.add('active');
+      wakeBtn.textContent = '🟢 Wake Active ("Hey Kiuee")';
+      transcriptEl.textContent = 'Listening continuously for "Hey Kiuee"...';
+      if ('Notification' in window && Notification.permission === 'default') {{
+        Notification.requestPermission();
+      }}
+      startWakeLoop();
+    }} else {{
+      wakeBtn.classList.remove('active');
+      wakeBtn.textContent = '👂 Wake: "Hey Kiuee"';
+      stopRec();
+      orb.className = 'orb';
+      badge.className = 'badge';
