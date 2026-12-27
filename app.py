@@ -12,3 +12,8 @@ from queflow.ui.dashboard import render_queflow_app
 _DEFAULT_REPO = TaskRepository()
 
 
+def now() -> datetime:
+    """Return current local datetime."""
+    return now_local()
+
+
