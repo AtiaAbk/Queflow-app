@@ -446,3 +446,31 @@ def _render_sidebar(
         st.session_state.kiuee_desktop_tts = st.toggle(
             "🗣️ Native OS Voice (macOS say / pyttsx3)",
             value=st.session_state.kiuee_desktop_tts,
+        )
+        st.session_state.kiuee_os_notif = st.toggle(
+            "🔔 Desktop OS Notifications",
+            value=st.session_state.kiuee_os_notif,
+        )
+
+        daemon_label = "🟢 Running" if daemon.is_running else "🔴 Stopped"
+        st.caption(f"Background Reminder Daemon: **{daemon_label}**")
+
+        if st.button("🔔 Scan & Notify Pending Now", use_container_width=True):
+            emitted = daemon.check_once(include_pending_digest=True, os_alert=True)
+            if emitted:
+                st.success(f"Sent {len(emitted)} reminder notification(s)!")
+            else:
+                metrics = repo.get_metrics()
+                notifier.notify(
+                    title="⚡ Kiuee Notification Check",
+                    message=f"{metrics['pending']} pending, {metrics['done']} done, {metrics['expired']} expired.",
+                    kind="health_check",
+                    speak_text=f"Kiuee is active! You have {metrics['pending']} pending tasks.",
+                    os_alert=True,
+                )
+                st.success("Test desktop notification dispatched!")
+
+        st.divider()
+        st.markdown("### 🔔 Notification Feed")
+        notifs = repo.list_notifications(limit=10)
+        if not notifs:
