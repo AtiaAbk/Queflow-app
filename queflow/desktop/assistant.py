@@ -29,3 +29,26 @@ BANNER = r"""
 class KiueeDesktopAssistant:
     """Runs Kiuee on the user's desktop with voice wake-word detection, text shell, and OS alerts."""
 
+    def __init__(self, config: Optional[KiueeConfig] = None) -> None:
+        self.config = config or load_config()
+        self.repo = TaskRepository(self.config.db_path)
+        self.speaker = VoiceSpeaker(
+            enabled=self.config.tts_enabled,
+            rate_wpm=self.config.tts_rate_wpm,
+            voice_name=self.config.tts_voice,
+        )
+        self.notifier = DesktopNotifier(
+            repo=self.repo,
+            config=self.config,
+            speaker=self.speaker,
+        )
+        self.agent = KiueeAgent(repo=self.repo, config=self.config)
+        self.daemon = ReminderDaemon(
+            repo=self.repo,
+            config=self.config,
+            notifier=self.notifier,
+        )
+        self.listener = DesktopVoiceListener(language=self.config.stt_language)
+        self._stop_flag = False
+        self._awake_until: float = 0.0
+
