@@ -39,3 +39,11 @@ Speech-to-Text engines occasionally transcribe `"Kiuee"` slightly differently de
 - `"koyta task baki ache?"`
 - `"Hey Kiuee, give me my daily briefing"`
 
+## Desktop Notification & Reminder Stages
+
+`ReminderDaemon` monitors `tasks.db` continuously in the background and dispatches native OS notifications + spoken voice alerts at four key moments:
+
+1. **Upcoming Lead Reminder**: Fires `reminder_minutes` before the scheduled deadline (default `15 min`).
+2. **Urgent Final Call**: Fires `2 minutes` before deadline if still incomplete.
+3. **Deadline Reached / Expired**: Alerts immediately if a task crosses its deadline undone.
+4. **Pending Task Digest**: Periodically reminds you whenever pending tasks are waiting in your queue.
