@@ -143,3 +143,97 @@ class KiueeDesktopAssistant:
         finally:
             self.shutdown()
 
+    def run_hud(self) -> None:
+        """Launch a compact always-on-top desktop Tkinter HUD for Kiuee."""
+        import tkinter as tk
+
+        self.daemon.start()
+        root = tk.Tk()
+        root.title("⚡ Kiuee • Queflow AI Assistant")
+        root.geometry("460x320")
+        root.configure(bg="#0b132b")
+        try:
+            root.attributes("-topmost", True)
+        except Exception:
+            pass
+
+        header = tk.Label(
+            root,
+            text='⚡ Hey Kiuee — Desktop AI Task Assistant',
+            fg="#7dd3fc",
+            bg="#0b132b",
+            font=("Helvetica", 14, "bold"),
+            pady=10,
+        )
+        header.pack(fill="x")
+
+        log_box = tk.Text(
+            root,
+            height=10,
+            bg="#111d42",
+            fg="#e2e8f0",
+            insertbackground="#ffffff",
+            relief="flat",
+            padx=10,
+            pady=8,
+            wrap="word",
+            font=("Helvetica", 11),
+        )
+        log_box.pack(fill="both", expand=True, padx=12, pady=(0, 8))
+        log_box.insert(
+            "end",
+            "🤖 Kiuee: Say 'Hey Kiuee' or type a command below to add, complete, or delete tasks!\n\n",
+        )
+        log_box.configure(state="disabled")
+
+        entry_frame = tk.Frame(root, bg="#0b132b")
+        entry_frame.pack(fill="x", padx=12, pady=(0, 12))
+
+        cmd_var = tk.StringVar()
+        entry = tk.Entry(
+            entry_frame,
+            textvariable=cmd_var,
+            bg="#1e293b",
+            fg="#f8fafc",
+            insertbackground="#ffffff",
+            relief="flat",
+            font=("Helvetica", 12),
+        )
+        entry.pack(side="left", fill="x", expand=True, ipady=6, padx=(0, 8))
+
+        def append_msg(prefix: str, msg: str) -> None:
+            log_box.configure(state="normal")
+            log_box.insert("end", f"{prefix}: {msg}\n\n")
+            log_box.see("end")
+            log_box.configure(state="disabled")
+
+        def send_cmd(_event: object = None) -> None:
+            txt = cmd_var.get().strip()
+            if not txt:
+                return
+            cmd_var.set("")
+            append_msg("You", txt)
+            decision = self.agent.handle_command(txt, source="desktop_hud")
+            if decision:
+                append_msg("🤖 Kiuee", decision.reply)
+                self.speaker.speak(decision.reply, block=False)
+
+        entry.bind("<Return>", send_cmd)
+        send_btn = tk.Button(
+            entry_frame,
+            text="Send",
+            command=send_cmd,
+            bg="#2563eb",
+            fg="#ffffff",
+            relief="flat",
+            padx=14,
+            pady=5,
+        )
+        send_btn.pack(side="right")
+
+        entry.focus_set()
+        try:
+            root.mainloop()
+        finally:
+            self.shutdown()
+
