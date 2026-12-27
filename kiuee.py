@@ -59,3 +59,37 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def main() -> int:
+    args = build_parser().parse_args()
+    cfg = load_config(db_path=args.db)
+    if args.provider:
+        cfg.llm_provider = args.provider
+    if args.no_tts:
+        cfg.tts_enabled = False
+        cfg.voice_reminders_enabled = False
+
+    assistant = KiueeDesktopAssistant(config=cfg)
+
+    if args.check_reminders:
+        alerts = assistant.daemon.check_once(include_pending_digest=True, os_alert=True)
+        print(f"Kiuee reminder scan complete: {len(alerts)} notification(s) dispatched.")
+        for rec in alerts:
+            print(f"  • [{rec.kind}] {rec.title} — {rec.message}")
+        return 0
+
+    if args.once:
+        reply = assistant.execute_once(args.once, speak=not args.no_tts)
+        print(f"🤖 Kiuee: {reply}")
+        return 0
+
+    if args.hud:
+        assistant.run_hud()
+        return 0
+
+    assistant.run(
+        enable_voice=not args.text_only,
+        enable_repl=not args.daemon,
+    )
+    return 0
+
+
