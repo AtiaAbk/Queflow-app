@@ -26,3 +26,256 @@ CATEGORY_KEYWORDS = {
 }
 
 
+def parse_command_nlu(
+    raw_text: str,
+    reference: Optional[datetime] = None,
+    default_reminder_minutes: int = 15,
+) -> AgentDecision:
+    """Resolve user voice or text command into an actionable AgentDecision."""
+    ref = reference or now_local()
+    wake_detected, stripped = strip_wake_word(raw_text)
+    command = stripped.strip()
+
+    if not command:
+        return AgentDecision(
+            intent="wake_ack",
+            reply="Hey! Kiuee is listening. Tell me to add, complete, reschedule, list, or delete a task!",
+            wake_triggered=wake_detected,
+            raw_input=raw_text,
+        )
+
+    lower = command.lower().strip(" ?!.")
+
+    # 1. Greeting / Identity / Help
+    if re.fullmatch(
+        r"(hi|hello|hey|assalamu alaikum|salam|yo|kemon acho|how are you|who are you|what is your name|tomar nam ki)",
+        lower,
+    ):
+        return AgentDecision(
+            intent="greeting",
+            reply=(
+                "Hi! I'm Kiuee, your Queflow AI Desktop & Voice Assistant. "
+                "Say 'Hey Kiuee' anytime to add tasks, mark them done, delete tasks, or check pending reminders!"
+            ),
+            wake_triggered=wake_detected,
+            raw_input=raw_text,
+        )
+
+    if re.search(r"\b(help|commands|what can you do|ki ki korte paro|guide)\b", lower):
+        return AgentDecision(
+            intent="help",
+            reply=(
+                "Here is what I can do via voice or text:\n"
+                "• Add task: 'Hey Kiuee, add submit lab report tomorrow at 5pm high priority'\n"
+                "• Complete task: 'Mark lab report as done' or 'Complete task 2'\n"
+                "• Delete/Remove task: 'Delete assignment', 'Remove task 3', or 'Clear expired tasks'\n"
+                "• Reschedule/Snooze: 'Snooze presentation by 20 minutes' or 'Reschedule homework to tonight 9pm'\n"
+                "• Check pending/reminders: 'What tasks are pending?' or 'Give me my daily briefing'"
+            ),
+            wake_triggered=wake_detected,
+            raw_input=raw_text,
+        )
+
+    # 2. Bulk Delete ("clear all expired tasks", "delete completed tasks")
+    bulk_del = re.search(
+        r"\b(?:delete|remove|clear|clean|purge|muche\s*felo)\s+(?:all\s+)?(expired|overdue|completed|done)\s*(?:tasks?)?\b",
+        lower,
+    )
+    if bulk_del:
+        scope = bulk_del.group(1)
+        norm_scope = "expired" if scope in ("expired", "overdue") else "done"
+        return AgentDecision(
+            intent="bulk_delete",
+            bulk_scope=norm_scope,
+            wake_triggered=wake_detected,
+            raw_input=raw_text,
+        )
+
+    # 3. Delete / Remove Single Task (English & Banglish)
+    del_en = re.match(
+        r"^(?:please\s+)?(?:delete|remove|cancel|drop|erase|trash)\s+(?:the\s+)?(?:task\s+)?(?:#?(\d+)\b|(.+))$",
+        command,
+        flags=re.I,
+    )
+    if del_en:
+        tid = int(del_en.group(1)) if del_en.group(1) else None
+        query = _clean_task_target(del_en.group(2)) if del_en.group(2) else None
+        return AgentDecision(
+            intent="delete_task",
+            task_id=tid,
+            target_query=query,
+            wake_triggered=wake_detected,
+            raw_input=raw_text,
+        )
+
+    del_bn = re.match(
+        r"^(.+?)\s+(?:task\s*(?:ta|ti)?\s*)?(?:delete|remove|bad|cancel|muche)\s*(?:koro|kore\s*dao|dao|felo|din)?$",
+        command,
+        flags=re.I,
+    )
+    if del_bn and not re.search(r"\b(add|jog|set)\b", lower):
+        target = _clean_task_target(del_bn.group(1))
+        tid = int(target) if target.isdigit() else None
+        return AgentDecision(
+            intent="delete_task",
+            task_id=tid,
+            target_query=None if tid else target,
+            wake_triggered=wake_detected,
+            raw_input=raw_text,
+        )
+
+    # 4. Complete / Mark Done (English & Banglish)
+    done_patterns = (
+        r"^(?:please\s+)?(?:mark|set)\s+(?:the\s+)?(?:task\s+)?(?:#?(\d+)\b|(.+?))\s+(?:as\s+)?(?:done|completed?|finished)$",
+        r"^(?:please\s+)?(?:complete|finish|check\s*off|tick|done)\s+(?:the\s+)?(?:task\s+)?(?:#?(\d+)\b|(.+))$",
+    )
+    for pat in done_patterns:
+        m = re.match(pat, command, flags=re.I)
+        if m:
+            tid = int(m.group(1)) if m.group(1) else None
+            query = _clean_task_target(m.group(2)) if m.group(2) else None
+            return AgentDecision(
+                intent="complete_task",
+                task_id=tid,
+                target_query=query,
+                wake_triggered=wake_detected,
+                raw_input=raw_text,
+            )
+
+    done_bn = re.match(
+        r"^(.+?)\s+(?:task\s*(?:ta|ti)?\s*)?(?:done|complete|sesh|finish)\s*(?:koro|kore\s*dao|hoye\s*geche|hoise)?$",
+        command,
+        flags=re.I,
+    )
+    if done_bn and not re.search(r"\b(show|list|dekhao|what|which)\b", lower):
+        target = _clean_task_target(done_bn.group(1))
+        tid = int(target) if target.isdigit() else None
+        return AgentDecision(
+            intent="complete_task",
+            task_id=tid,
+            target_query=None if tid else target,
+            wake_triggered=wake_detected,
+            raw_input=raw_text,
+        )
+
+    # 5. Snooze Task ("snooze assignment by 20 minutes")
+    snooze_m = re.match(
+        r"^(?:please\s+)?snooze\s+(?:task\s+)?(?:#?(\d+)\b|(.+?))(?:(?:\s+by|\s+for)\s+(\d+)\s*(?:minutes?|mins?|m|hours?|hrs?|h))?$",
+        command,
+        flags=re.I,
+    )
+    if snooze_m:
+        tid = int(snooze_m.group(1)) if snooze_m.group(1) else None
+        query = _clean_task_target(snooze_m.group(2)) if snooze_m.group(2) else None
+        mins = int(snooze_m.group(3)) if snooze_m.group(3) else 15
+        if re.search(r"\b(hours?|hrs?)\b", lower) and snooze_m.group(3):
+            mins *= 60
+        return AgentDecision(
+            intent="snooze_task",
+            task_id=tid,
+            target_query=query,
+            snooze_minutes=mins,
+            wake_triggered=wake_detected,
+            raw_input=raw_text,
+        )
+
+    # 6. Reschedule / Move Task ("reschedule homework to tomorrow 6pm")
+    resched_m = re.match(
+        r"^(?:please\s+)?(?:reschedule|postpone|move|shift|update\s+time\s+of)\s+(?:task\s+)?(?:#?(\d+)\b|(.+?))\s+(?:to|for|at)\s+(.+)$",
+        command,
+        flags=re.I,
+    )
+    if resched_m:
+        tid = int(resched_m.group(1)) if resched_m.group(1) else None
+        query = _clean_task_target(resched_m.group(2)) if resched_m.group(2) else None
+        dt, _, _ = extract_natural_datetime(resched_m.group(3), reference=ref)
+        return AgentDecision(
+            intent="reschedule_task",
+            task_id=tid,
+            target_query=query,
+            scheduled_time=dt.strftime(DATETIME_FMT),
+            wake_triggered=wake_detected,
+            raw_input=raw_text,
+        )
+
+    # 7. Query / List / Briefing / Pending Check
+    if re.search(
+        r"\b(briefing|summary|overview|dashboard|analytics|stats|statistics|report\s+status|koyta\s+task)\b",
+        lower,
+    ) and not re.search(r"\b(add|create|schedule|delete|remove)\b", lower):
+        return AgentDecision(
+            intent="summary",
+            wake_triggered=wake_detected,
+            raw_input=raw_text,
+        )
+
+    if (
+        re.search(
+            r"^(?:show|list|view|get|check|read|tell\s+me|what|which|any|how\s+many)\b",
+            lower,
+        )
+        or re.search(
+            r"\b(pending\s+tasks?|tasks?\s+are\s+pending|expired\s+tasks?|overdue\s+tasks?|completed\s+tasks?|baki\s+ache|task\s+ache|ki\s+ki\s+task|amar\s+tasks?)\b",
+            lower,
+        )
+    ) and not re.search(r"^(?:add|create|new|schedule|set|remind\s+me\s+to)\b", lower):
+        status_filter = "all"
+        if re.search(r"\b(pending|upcoming|due|baki|remaining|left)\b", lower):
+            status_filter = "pending"
+        elif re.search(r"\b(expired|overdue|missed|late)\b", lower):
+            status_filter = "expired"
+        elif re.search(r"\b(done|completed|finished)\b", lower):
+            status_filter = "done"
+        return AgentDecision(
+            intent="list_tasks",
+            filter_status=status_filter,
+            wake_triggered=wake_detected,
+            raw_input=raw_text,
+        )
+
+    # 8. Trigger Reminder Check ("check reminders", "send notification test")
+    if re.search(r"\b(test\s+notification|check\s+reminders?|trigger\s+reminders?|notify\s+me\s+now)\b", lower):
+        return AgentDecision(
+            intent="test_reminder",
+            wake_triggered=wake_detected,
+            raw_input=raw_text,
+        )
+
+    # 9. Add / Create / Remind Me To <Task> (English & Banglish)
+    add_prefixes = (
+        r"^(?:please\s+)?(?:add|create|schedule|new|make|put|insert)\s+(?:a\s+)?(?:new\s+)?(?:task\s*(?:to|for|named|called)?\s*)?(.+)$",
+        r"^(?:please\s+)?remind\s+me\s+(?:to\s+)?(.+)$",
+        r"^(.+?)\s+(?:task\s*(?:ta|ti)?\s*)?(?:add|jog|set|schedule)\s*(?:koro|kore\s*dao|dao|din)$",
+    )
+    for pat in add_prefixes:
+        m = re.match(pat, command, flags=re.I)
+        if m:
+            payload = m.group(1).strip()
+            return _build_add_decision(
+                payload=payload,
+                ref=ref,
+                default_reminder_minutes=default_reminder_minutes,
+                wake_detected=wake_detected,
+                raw_text=raw_text,
+            )
+
+    # Implicit task addition if wake-triggered with a clear time expression (e.g., "Hey Kiuee team meeting tomorrow at 4pm")
+    dt_probe, cleaned_probe, has_time = extract_natural_datetime(command, reference=ref)
+    if has_time and cleaned_probe and len(cleaned_probe) >= 2:
+        return _build_add_decision(
+            payload=command,
+            ref=ref,
+            default_reminder_minutes=default_reminder_minutes,
+            wake_detected=wake_detected,
+            raw_text=raw_text,
+        )
+
+    return AgentDecision(
+        intent="unknown",
+        reply="",
+        wake_triggered=wake_detected,
+        raw_input=raw_text,
+        confidence=0.25,
+    )
+
+
