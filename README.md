@@ -38,3 +38,5 @@
 
 ---
 
+## 🖼️ Visual Showcase & Architecture
+
