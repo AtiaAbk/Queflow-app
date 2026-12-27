@@ -146,7 +146,7 @@ def render_queflow_app(db_path: Optional[str] = None) -> None:
             last_spoken_reply=st.session_state.kiuee_last_reply,
             tts_enabled=st.session_state.kiuee_tts,
         ),
-        height=82,
+        height=118,
     )
 
     with st.form("kiuee_command_form", clear_on_submit=True):

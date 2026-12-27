@@ -31,14 +31,15 @@ def build_kiuee_voice_orb_html(
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    flex-wrap: wrap;
+    gap: 10px 14px;
     background: linear-gradient(135deg, rgba(15, 28, 63, 0.92), rgba(20, 42, 92, 0.88));
     border: 1px solid rgba(99, 179, 237, 0.28);
     border-radius: 16px;
     padding: 12px 16px;
     box-shadow: 0 8px 24px rgba(0, 40, 120, 0.28);
   }}
-  .left-group {{ display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; }}
+  .left-group {{ display: flex; align-items: center; gap: 12px; flex: 1 1 230px; min-width: 0; }}
   .orb {{
     width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
     background: radial-gradient(circle at 30% 30%, #64dcb4, #3b82f6 60%, #1d4ed8);
