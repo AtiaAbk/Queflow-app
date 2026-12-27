@@ -95,3 +95,5 @@ Kiuee understands natural **English** and **Banglish** commands across voice and
 
 ---
 
+## 🚀 Getting Started
+
