@@ -40,3 +40,9 @@
 
 ## 🖼️ Visual Showcase & Architecture
 
+### Kiuee AI + Queflow v2.0 Pipeline
+
+<p align="center">
+  <img src="assets/portfolio/kiuee-ai-architecture.svg" alt="Queflow v2.0 + Hey Kiuee AI Architecture" width="100%" />
+</p>
+
