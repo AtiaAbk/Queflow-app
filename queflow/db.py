@@ -92,3 +92,24 @@ class TaskRepository:
                 """
             )
 
+    @staticmethod
+    def _row_to_task(row: sqlite3.Row) -> TaskItem:
+        keys = set(row.keys())
+        return TaskItem(
+            id=int(row["id"]),
+            task=str(row["task"] or ""),
+            time=str(row["time"]),
+            done=int(row["done"] or 0),
+            priority=str(row["priority"] or "medium") if "priority" in keys else "medium",
+            category=str(row["category"] or "general") if "category" in keys else "general",
+            notes=str(row["notes"] or "") if "notes" in keys else "",
+            reminder_minutes=(
+                int(row["reminder_minutes"])
+                if ("reminder_minutes" in keys and row["reminder_minutes"] is not None)
+                else 15
+            ),
+            reminded_stage=str(row["reminded_stage"] or "") if "reminded_stage" in keys else "",
+            created_at=str(row["created_at"] or "") if "created_at" in keys else "",
+            updated_at=str(row["updated_at"] or "") if "updated_at" in keys else "",
+        )
+
