@@ -28,3 +28,7 @@ def test_phonetic_stt_aliases():
         assert detect_wake_word(phrase) is True, f"Failed wake detection for: {phrase}"
 
 
+def test_non_wake_utterance_not_flagged():
+    hit, rest = strip_wake_word("buy milk and eggs tomorrow morning")
+    assert hit is False
+    assert rest == "buy milk and eggs tomorrow morning"
