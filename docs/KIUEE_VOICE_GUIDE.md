@@ -18,3 +18,8 @@ Speech-to-Text engines occasionally transcribe `"Kiuee"` slightly differently de
 - `"Hey Kiuee, assignment ajke rat 9 tay add koro"`
 - `"Schedule team meeting next monday at 10:30 am #work"`
 
+### 2. Completing Tasks
+- `"Hey Kiuee, mark lab report as done"`
+- `"Complete task #2"`
+- `"homework done koro"`
+
