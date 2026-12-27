@@ -176,3 +176,24 @@ class KiueeLLMClient:
             tasks_context=ctx,
         )
 
+    def _call_ollama(self, model: str, system_prompt: str, user_text: str) -> Optional[str]:
+        data = _http_json(
+            f"{self.config.ollama_base_url.rstrip('/')}/api/chat",
+            method="POST",
+            payload={
+                "model": model,
+                "stream": False,
+                "format": "json",
+                "think": False,
+                "options": {"temperature": 0.1, "num_predict": 240},
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_text},
+                ],
+            },
+            timeout=self.config.llm_timeout_seconds,
+        )
+        if data:
+            return data.get("message", {}).get("content")
+        return None
+
