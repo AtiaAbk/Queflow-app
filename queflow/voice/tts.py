@@ -47,3 +47,18 @@ class VoiceSpeaker:
             self._worker = threading.Thread(target=self._run_loop, daemon=True, name="KiueeTTS")
             self._worker.start()
 
+    def speak(self, text: str, block: bool = False) -> bool:
+        """Speak text aloud if TTS is enabled."""
+        if not self.enabled or not text or not text.strip():
+            return False
+        spoken = sanitize_for_speech(text)
+        if not spoken:
+            return False
+
+        if block:
+            return self._speak_sync(spoken)
+
+        self._ensure_worker()
+        self._queue.put(spoken)
+        return True
+
