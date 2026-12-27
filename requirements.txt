@@ -4,3 +4,4 @@ matplotlib>=3.7
 seaborn>=0.13
 streamlit>=1.30
 requests>=2.31
+SpeechRecognition>=3.10
