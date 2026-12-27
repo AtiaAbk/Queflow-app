@@ -42,3 +42,8 @@ class VoiceSpeaker:
         self._espeak_bin = shutil.which("spd-say") or shutil.which("espeak")
         self._worker: Optional[threading.Thread] = None
 
+    def _ensure_worker(self) -> None:
+        if self._worker is None or not self._worker.is_alive():
+            self._worker = threading.Thread(target=self._run_loop, daemon=True, name="KiueeTTS")
+            self._worker.start()
+
