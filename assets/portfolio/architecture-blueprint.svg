@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1200" y2="675" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070B19"/>
+      <stop offset="50%" stop-color="#0F1C3F"/>
+      <stop offset="100%" stop-color="#141236"/>
+    </linearGradient>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1E3A8A"/>
+      <stop offset="50%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#0891B2"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg2)"/>
+  <rect x="48" y="42" width="310" height="32" rx="16" fill="#1E1B4B" stroke="#6366F1" stroke-opacity="0.5"/>
+  <circle cx="68" cy="58" r="5" fill="#38BDF8"/>
+  <text x="84" y="63" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="13" font-weight="600" letter-spacing="1">STREAMLIT + SQLITE ARCHITECTURE</text>
+
+  <text x="48" y="120" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="34" font-weight="700">Queflow — Task Scheduling Dashboard</text>
+  <text x="48" y="152" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="17">Deadline-Aware Automatic Status Classification • Embedded SQLite Persistence • Pandas Distribution Charts</text>
+
+  <!-- App Window Schematic reflecting actual quaeflow.py CSS & layout -->
+  <rect x="48" y="188" width="1104" height="435" rx="20" fill="#0B1124" stroke="#334155" stroke-width="1.5"/>
+  <rect x="76" y="214" width="1048" height="72" rx="14" fill="url(#hdr)"/>
+  <text x="104" y="248" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="22" font-weight="700">Queflow Productivity Engine</text>
+  <text x="104" y="271" fill="#BAE6FD" font-family="monospace" font-size="13">streamlit run app.py • tasks.db (SQLite3) • Auto-evaluating datetime.now() deadlines</text>
+
+  <!-- 4 Verified KPI Metric Cards from app.py -->
+  <g transform="translate(76, 308)">
+    <rect width="244" height="96" rx="14" fill="#111A33" stroke="#1E293B"/>
+    <text x="22" y="34" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="13" font-weight="600">TOTAL SCHEDULED</text>
+    <text x="22" y="72" fill="#F8FAFC" font-family="monospace" font-size="26" font-weight="700">SQLite Queue</text>
+  </g>
+  <g transform="translate(344, 308)">
+    <rect width="244" height="96" rx="14" fill="#111A33" stroke="#10B981" stroke-opacity="0.45"/>
+    <text x="22" y="34" fill="#6EE7B7" font-family="system-ui, sans-serif" font-size="13" font-weight="600">AUTO-STATUS: DONE</text>
+    <text x="22" y="72" fill="#ECFDF5" font-family="monospace" font-size="24" font-weight="700">done == 1</text>
+  </g>
+  <g transform="translate(612, 308)">
+    <rect width="244" height="96" rx="14" fill="#111A33" stroke="#F59E0B" stroke-opacity="0.45"/>
+    <text x="22" y="34" fill="#FCD34D" font-family="system-ui, sans-serif" font-size="13" font-weight="600">AUTO-STATUS: PENDING</text>
+    <text x="22" y="72" fill="#FFFBEB" font-family="monospace" font-size="24" font-weight="700">time &gt;= now()</text>
+  </g>
+  <g transform="translate(880, 308)">
+    <rect width="244" height="96" rx="14" fill="#111A33" stroke="#EF4444" stroke-opacity="0.45"/>
+    <text x="22" y="34" fill="#FCA5A5" font-family="system-ui, sans-serif" font-size="13" font-weight="600">AUTO-STATUS: EXPIRED</text>
+    <text x="22" y="72" fill="#FEF2F2" font-family="monospace" font-size="24" font-weight="700">time &lt; now()</text>
+  </g>
+
+  <!-- Data Layer Summary -->
+  <rect x="76" y="426" width="512" height="170" rx="14" fill="#0F172A" stroke="#1E293B"/>
+  <text x="100" y="460" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="17" font-weight="700">Embedded SQLite Schema (tasks.db)</text>
+  <text x="100" y="492" fill="#93C5FD" font-family="monospace" font-size="14">CREATE TABLE IF NOT EXISTS tasks (</text>
+  <text x="120" y="516" fill="#CBD5E1" font-family="monospace" font-size="14">id INTEGER PRIMARY KEY AUTOINCREMENT,</text>
+  <text x="120" y="540" fill="#CBD5E1" font-family="monospace" font-size="14">task TEXT, time TEXT, done INTEGER</text>
+  <text x="100" y="564" fill="#93C5FD" font-family="monospace" font-size="14">)</text>
+
+  <rect x="612" y="426" width="512" height="170" rx="14" fill="#0F172A" stroke="#1E293B"/>
+  <text x="636" y="460" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="17" font-weight="700">Verified Capabilities (app.py &amp; quaeflow.py)</text>
+  <text x="636" y="492" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="15">• Zero-manual-update deadline transitions</text>
+  <text x="636" y="520" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="15">• One-click Mark Done &amp; Delete SQLite mutations</text>
+  <text x="636" y="548" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="15">• Pandas DataFrame status bar-chart analytics</text>
+  <text x="636" y="578" fill="#64748B" font-family="monospace" font-size="13">github.com/AtiaAbk/Queflow-app</text>
+</svg>
