@@ -17,3 +17,11 @@ def now() -> datetime:
     return now_local()
 
 
+def get_task_status(task: Tuple[int, str, str, int] | TaskItem) -> str:
+    """Evaluate Pending / Done / Expired status for a legacy task tuple or TaskItem."""
+    if isinstance(task, TaskItem):
+        return task.status_label()
+    item = TaskItem(id=int(task[0]), task=str(task[1]), time=str(task[2]), done=int(task[3]))
+    return item.status_label()
+
+
