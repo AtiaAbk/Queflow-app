@@ -451,3 +451,7 @@ class TaskRepository:
             for r in rows
         ]
 
+    def mark_notifications_read(self) -> None:
+        with self._connect() as conn:
+            conn.execute("UPDATE notifications SET is_read = 1 WHERE is_read = 0")
+
