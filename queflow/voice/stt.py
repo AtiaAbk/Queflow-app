@@ -41,3 +41,13 @@ class DesktopVoiceListener:
             self._sr = None
             self._recognizer = None
 
+    def is_microphone_available(self) -> Tuple_Status:
+        """Check whether SpeechRecognition and an audio input backend (PyAudio) are ready."""
+        if self._sr is None or self._recognizer is None:
+            return False, "SpeechRecognition package not installed."
+        try:
+            with self._sr.Microphone() as _:
+                return True, "Microphone ready"
+        except Exception as exc:
+            return False, str(exc)
+
