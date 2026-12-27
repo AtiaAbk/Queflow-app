@@ -34,3 +34,15 @@ def parse_datetime(date_str: str, time_str: str) -> Optional[datetime]:
     return None
 
 
+def show_header(repo: TaskRepository) -> None:
+    os.system("cls" if os.name == "nt" else "clear")
+    metrics = repo.get_metrics()
+    print("\n==============================================================")
+    print(" ⚡ QUEFLOW CLI + KIUEE AI  |", get_current_time().strftime("%B %d %Y, %I:%M %p"))
+    print(
+        f" 📊 Total: {metrics['total']} | ✅ Done: {metrics['done']} | "
+        f"⏳ Pending: {metrics['pending']} | ❌ Expired: {metrics['expired']}"
+    )
+    print("==============================================================\n")
+
+
