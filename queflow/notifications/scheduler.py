@@ -157,3 +157,14 @@ _SINGLETON_DAEMONS: Dict[str, ReminderDaemon] = {}
 _SINGLETON_LOCK = threading.Lock()
 
 
+def ensure_background_daemon(config: Optional[KiueeConfig] = None) -> ReminderDaemon:
+    """Return a process-wide running ReminderDaemon for the target database path."""
+    cfg = config or load_config()
+    with _SINGLETON_LOCK:
+        daemon = _SINGLETON_DAEMONS.get(cfg.db_path)
+        if daemon is None:
+            daemon = ReminderDaemon(config=cfg)
+            _SINGLETON_DAEMONS[cfg.db_path] = daemon
+        if not daemon.is_running:
+            daemon.start()
+        return daemon
