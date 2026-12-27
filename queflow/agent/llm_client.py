@@ -271,3 +271,8 @@ def _safe_int(val: Any) -> Optional[int]:
         return None
 
 
+def _safe_str(val: Any) -> Optional[str]:
+    if val is None:
+        return None
+    s = str(val).strip()
+    return s if s else None
