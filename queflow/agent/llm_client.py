@@ -161,3 +161,18 @@ class KiueeLLMClient:
             raw_input=user_text,
         )
 
+    def _build_system_prompt(self, tasks: List[TaskItem], ref: datetime) -> str:
+        if not tasks:
+            ctx = "(No tasks scheduled yet)"
+        else:
+            lines = [
+                f"- ID #{t.id}: '{t.task}' | time={t.time} | status={t.status_key(ref)} | priority={t.priority}"
+                for t in tasks[:25]
+            ]
+            ctx = "\n".join(lines)
+        return SYSTEM_SCHEMA_PROMPT.format(
+            now_str=ref.strftime(DATETIME_FMT),
+            weekday=ref.strftime("%A"),
+            tasks_context=ctx,
+        )
+
