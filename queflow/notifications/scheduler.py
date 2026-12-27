@@ -20,3 +20,6 @@ STAGE_RANK = {
 }
 
 
+class ReminderDaemon:
+    """Evaluates task deadlines and dispatches desktop + spoken reminders via Kiuee."""
+
