@@ -194,3 +194,31 @@ def build_kiuee_voice_orb_html(
               btn.click();
               return;
             }}
+          }}
+          targetInput.dispatchEvent(new KeyboardEvent('keydown', {{ key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }}));
+        }}, 90);
+      }}
+    }} catch (err) {{
+      transcriptEl.textContent = 'Heard: "' + finalCmd + '" (paste in Kiuee chat below)';
+    }}
+  }}
+
+  function speakAck(msg) {{
+    if (!('speechSynthesis' in window)) return;
+    try {{
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(msg);
+      u.rate = 1.06;
+      window.speechSynthesis.speak(u);
+    }} catch (e) {{}}
+  }}
+
+  function startOneShotCapture() {{
+    stopRec();
+    rec = new SpeechRec();
+    rec.lang = 'en-US';
+    rec.interimResults = true;
+    rec.continuous = false;
+
+    orb.className = 'orb awake';
+    badge.className = 'badge awake';
