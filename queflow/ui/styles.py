@@ -222,3 +222,8 @@ html, body, [class*="css"], .stApp {
     font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: 1px; color: rgba(255,255,255,0.8); margin: 0 0 0.3rem 0;
 }
+.metric-value {
+    font-size: 2.1rem; font-weight: 800; color: #ffffff; margin: 0; line-height: 1;
+}
+</style>
+"""
