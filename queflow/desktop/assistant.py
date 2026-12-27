@@ -60,3 +60,28 @@ class KiueeDesktopAssistant:
             self.speaker.speak(reply, block=True)
         return reply
 
+    def _on_voice_utterance(self, transcript: str) -> None:
+        now_ts = time.time()
+        wake_hit, remainder = strip_wake_word(transcript)
+
+        # Accept utterance either if 'Hey Kiuee' was spoken OR within 12s active conversation window
+        if not wake_hit and now_ts > self._awake_until:
+            return
+
+        print(f"\n🎙️  Heard: {transcript}")
+        if wake_hit and not remainder:
+            self._awake_until = now_ts + 15.0
+            ack = "Yes! Kiuee is listening. What would you like to do?"
+            print(f"🤖 Kiuee: {ack}")
+            self.notifier.send_os_banner("🎙️ Kiuee Awake", "Listening for your task command...")
+            self.speaker.speak(ack, block=False)
+            return
+
+        # Execute command
+        self._awake_until = now_ts + 10.0
+        target_cmd = transcript if wake_hit else f"Hey Kiuee {transcript}"
+        decision = self.agent.handle_command(target_cmd, source="desktop_voice")
+        if decision:
+            print(f"🤖 Kiuee [{decision.intent}]: {decision.reply}\n> ", end="", flush=True)
+            self.speaker.speak(decision.reply, block=False)
+
