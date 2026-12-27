@@ -7,3 +7,8 @@
 2. Install required packages:
    pip install -r requirements.txt
 
+3. Launch the AI-Integrated Streamlit Dashboard (with live "Hey Kiuee" Voice Orb + Chat + Reminders):
+   streamlit run app.py
+   # or:
+   streamlit run quaeflow.py
+
