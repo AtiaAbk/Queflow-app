@@ -21,3 +21,20 @@
 
 ---
 
+## ✨ What's New in Queflow AI v2.0 (`Kiuee` Edition)
+
+- 🎙️ **`"Hey Kiuee"` Voice Wake-Word Assistant**: Call **"Hey Kiuee"** in either the embedded Streamlit Web Speech Voice Orb or the standalone desktop daemon (`python kiuee.py`) to wake your personal task assistant hands-free.
+- 💬 **Voice & Text Task Commands (English + Banglish)**: Add, complete (`mark done`), snooze, reschedule, remove/delete single tasks, or bulk-clean expired/completed tasks naturally by speaking or typing.
+- 🧠 **Hybrid Local LLM + Zero-Latency Smart NLU**: Auto-connects to local **Ollama** (e.g., `qwen3.5:2b` / `llama3.2`), optional **Google Gemini** or **OpenAI** APIs, and includes an offline deterministic English + Banglish NLU engine so commands work instantaneously even offline.
+- 🔔 **Proactive Desktop Notifications & Spoken Reminders**: Background `ReminderDaemon` monitors `tasks.db` continuously and dispatches native OS notifications (macOS Notification Center, Linux `notify-send`, Windows Toast) + spoken TTS alerts for:
+  - **Upcoming Deadlines** (configurable lead window, default `15 min` before)
+  - **Urgent Final Calls** (`2 min` before due time)
+  - **Newly Expired Deadlines**
+  - **Periodic Pending-Task Digests** whenever tasks are waiting in your queue
+- 🖥️ **3 Ways to Run**:
+  1. **Streamlit AI Web Dashboard** (`streamlit run app.py` / `streamlit run quaeflow.py`)
+  2. **Standalone Desktop Voice Daemon & Floating Always-on-Top HUD** (`python kiuee.py` / `python kiuee.py --hud`)
+  3. **Interactive Terminal CLI** (`python code.py`)
+
+---
+
