@@ -17,3 +17,12 @@ from queflow.voice.tts import VoiceSpeaker
 from queflow.voice.wake_word import strip_wake_word
 
 
+BANNER = r"""
+╔══════════════════════════════════════════════════════════════════╗
+║  ⚡ QUEFLOW AI  •  KIUEE DESKTOP & VOICE ASSISTANT v2.0          ║
+║  Wake Phrase : "Hey Kiuee"                                       ║
+║  Capabilities: Add • Done • Delete • Snooze • Pending Reminders  ║
+╚══════════════════════════════════════════════════════════════════╝
+"""
+
+
