@@ -35,3 +35,49 @@ WAKE_WORD_ALIASES: Tuple[str, ...] = (
 )
 
 
+@dataclass
+class KiueeConfig:
+    """Runtime configuration for Kiuee AI, voice engine, and reminder daemon."""
+
+    db_path: str = field(default_factory=lambda: os.getenv("QUEFLOW_DB_PATH", str(DEFAULT_DB_PATH)))
+    assistant_name: str = "Kiuee"
+    wake_phrase: str = "Hey Kiuee"
+
+    # LLM settings (auto-detects local Ollama first, falls back to Gemini/OpenAI or built-in NLU)
+    llm_provider: str = field(default_factory=lambda: os.getenv("KIUEE_LLM_PROVIDER", "auto"))
+    ollama_base_url: str = field(
+        default_factory=lambda: os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
+    )
+    ollama_model: str = field(default_factory=lambda: os.getenv("OLLAMA_MODEL", "qwen3.5:2b"))
+    gemini_api_key: str = field(default_factory=lambda: os.getenv("GEMINI_API_KEY", ""))
+    gemini_model: str = field(default_factory=lambda: os.getenv("GEMINI_MODEL", "gemini-2.5-flash"))
+    openai_api_key: str = field(default_factory=lambda: os.getenv("OPENAI_API_KEY", ""))
+    openai_base_url: str = field(
+        default_factory=lambda: os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
+    )
+    openai_model: str = field(default_factory=lambda: os.getenv("OPENAI_MODEL", "gpt-4o-mini"))
+    llm_timeout_seconds: float = float(os.getenv("KIUEE_LLM_TIMEOUT", "6.0"))
+
+    # Voice settings
+    tts_enabled: bool = field(
+        default_factory=lambda: os.getenv("KIUEE_TTS_ENABLED", "true").lower() in ("1", "true", "yes")
+    )
+    tts_rate_wpm: int = int(os.getenv("KIUEE_TTS_RATE", "185"))
+    tts_voice: str = field(default_factory=lambda: os.getenv("KIUEE_TTS_VOICE", "Samantha"))
+    stt_language: str = field(default_factory=lambda: os.getenv("KIUEE_STT_LANG", "en-US"))
+
+    # Reminder & Notification settings
+    notifications_enabled: bool = field(
+        default_factory=lambda: os.getenv("KIUEE_NOTIFICATIONS_ENABLED", "true").lower()
+        in ("1", "true", "yes")
+    )
+    voice_reminders_enabled: bool = field(
+        default_factory=lambda: os.getenv("KIUEE_VOICE_REMINDERS", "true").lower()
+        in ("1", "true", "yes")
+    )
+    default_reminder_minutes: int = int(os.getenv("KIUEE_DEFAULT_REMINDER_MIN", "15"))
+    urgent_reminder_minutes: int = int(os.getenv("KIUEE_URGENT_REMINDER_MIN", "2"))
+    daemon_poll_seconds: int = int(os.getenv("KIUEE_POLL_SECONDS", "20"))
+    pending_digest_minutes: int = int(os.getenv("KIUEE_PENDING_DIGEST_MIN", "30"))
+
+
