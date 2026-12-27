@@ -279,3 +279,66 @@ def parse_command_nlu(
     )
 
 
+def _build_add_decision(
+    payload: str,
+    ref: datetime,
+    default_reminder_minutes: int,
+    wake_detected: bool,
+    raw_text: str,
+) -> AgentDecision:
+    working = payload.strip()
+
+    # Extract optional custom reminder lead: "remind 30 minutes before"
+    rem_minutes = default_reminder_minutes
+    rem_match = re.search(
+        r"\b(?:remind(?:er)?)\s+(\d+)\s*(?:minutes?|mins?|m)\s+before\b",
+        working,
+        flags=re.I,
+    )
+    if rem_match:
+        rem_minutes = int(rem_match.group(1))
+        working = (working[: rem_match.start()] + " " + working[rem_match.end() :]).strip()
+
+    # Extract priority keywords
+    priority = "medium"
+    for prio_level, phrases in PRIORITY_KEYWORDS.items():
+        for phrase in sorted(phrases, key=len, reverse=True):
+            p_re = re.search(rf"\b(?:with\s+)?{re.escape(phrase)}(?:\s+priority)?\b", working, re.I)
+            if p_re:
+                priority = prio_level
+                working = (working[: p_re.start()] + " " + working[p_re.end() :]).strip()
+                break
+        if priority != "medium":
+            break
+
+    # Extract explicit category tag like "#study" or "category study"
+    category: Optional[str] = None
+    cat_re = re.search(
+        r"(?:#(study|work|personal|health|finance|general)\b|\bcategory\s+(study|work|personal|health|finance|general)\b)",
+        working,
+        re.I,
+    )
+    if cat_re:
+        category = (cat_re.group(1) or cat_re.group(2)).lower()
+        working = (working[: cat_re.start()] + " " + working[cat_re.end() :]).strip()
+
+    # Parse natural datetime
+    dt, task_title, _ = extract_natural_datetime(working, reference=ref)
+    task_title = _clean_task_target(task_title) or "Untitled Task"
+
+    # Auto-infer category from task title keywords if not explicitly tagged
+    if not category:
+        category = infer_category(task_title)
+
+    return AgentDecision(
+        intent="add_task",
+        task_name=task_title,
+        scheduled_time=dt.strftime(DATETIME_FMT),
+        priority=priority,
+        category=category,
+        reminder_minutes=rem_minutes,
+        wake_triggered=wake_detected,
+        raw_input=raw_text,
+    )
+
+
