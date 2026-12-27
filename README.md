@@ -122,3 +122,19 @@ streamlit run quaeflow.py
 
 Open `http://localhost:8501` in Chrome/Edge/Safari, click **`👂 Wake: "Hey Kiuee"`** on the Voice Orb (or type in the Kiuee command bar), and start managing tasks hands-free!
 
+### 4. Run Kiuee as a Standalone Desktop Assistant
+
+```bash
+# Interactive Desktop Voice + Text + Background OS Notification Daemon
+python kiuee.py
+
+# Floating Always-on-Top Desktop Assistant HUD Window
+python kiuee.py --hud
+
+# Execute a one-shot voice/text command from anywhere
+python kiuee.py --once "Hey Kiuee, what tasks are pending?"
+
+# Trigger an immediate pending-task desktop notification scan
+python kiuee.py --check-reminders
+```
+
