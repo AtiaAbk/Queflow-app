@@ -26,3 +26,6 @@ BANNER = r"""
 """
 
 
+class KiueeDesktopAssistant:
+    """Runs Kiuee on the user's desktop with voice wake-word detection, text shell, and OS alerts."""
+
