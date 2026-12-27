@@ -22,3 +22,17 @@ class TaskRepository:
         self._lock = threading.RLock()
         self.ensure_schema()
 
+    @contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
+        with self._lock:
+            conn = sqlite3.connect(self.db_path, check_same_thread=False, timeout=15.0)
+            conn.row_factory = sqlite3.Row
+            try:
+                yield conn
+                conn.commit()
+            except Exception:
+                conn.rollback()
+                raise
+            finally:
+                conn.close()
+
