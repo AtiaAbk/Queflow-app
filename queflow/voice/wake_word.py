@@ -32,3 +32,41 @@ def detect_wake_word(text: str) -> bool:
     return hit
 
 
+def strip_wake_word(text: str) -> Tuple[bool, str]:
+    """
+    Check if text triggers 'Hey Kiuee' (exact, phonetic alias, or fuzzy match)
+    and return (triggered, remaining_command_text).
+    """
+    if not text or not text.strip():
+        return False, ""
+
+    cleaned = text.strip()
+    norm = re.sub(r"[^\w\s]", " ", cleaned.lower())
+    norm = re.sub(r"\s+", " ", norm).strip()
+
+    # 1. Exact alias prefix check (longest alias first)
+    for alias in sorted(WAKE_WORD_ALIASES, key=len, reverse=True):
+        pattern = rf"^\s*[,.\-!?\s]*{re.escape(alias)}\b[,:!\-?\s]*(.*)$"
+        match = re.match(pattern, cleaned, flags=re.IGNORECASE)
+        if match:
+            return True, match.group(1).strip()
+
+    # 2. Two-token fuzzy phonetic prefix check: e.g. "hey kyui ...", "hi kiwee ..."
+    tokens = norm.split()
+    if len(tokens) >= 2 and tokens[0] in GREETING_PREFIXES:
+        second = tokens[1]
+        if _is_phonetic_kiuee(second):
+            # Strip first two words from original cleaned string
+            m2 = re.match(r"^\s*\S+\s+\S+[,:!\-?\s]*(.*)$", cleaned)
+            remainder = m2.group(1).strip() if m2 else ""
+            return True, remainder
+
+    # 3. Single-token fuzzy wake word at start: e.g. "kiwee add task..."
+    if tokens and _is_strict_kiuee(tokens[0]):
+        m1 = re.match(r"^\s*\S+[,:!\-?\s]*(.*)$", cleaned)
+        remainder = m1.group(1).strip() if m1 else ""
+        return True, remainder
+
+    return False, cleaned
+
+
