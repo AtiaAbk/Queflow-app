@@ -277,3 +277,7 @@ def _strip_span(text: str, span: Tuple[int, int]) -> str:
     return (text[: span[0]] + " " + text[span[1] :]).strip()
 
 
+def _tidy_connectors(text: str) -> str:
+    out = re.sub(r"\s+", " ", text).strip()
+    out = re.sub(r"\b(at|on|by|for|around)\s*$", "", out, flags=re.I).strip()
+    return out.strip(" ,.-")
