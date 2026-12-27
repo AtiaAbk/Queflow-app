@@ -25,3 +25,8 @@ def get_task_status(task: Tuple[int, str, str, int] | TaskItem) -> str:
     return item.status_label()
 
 
+def add_task(name: str, task_time: str, priority: str = "medium", category: str = "general") -> TaskItem:
+    """Add a task to SQLite tasks.db."""
+    return _DEFAULT_REPO.add_task(name=name, task_time=task_time, priority=priority, category=category)
+
+
