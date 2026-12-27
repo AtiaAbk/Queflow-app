@@ -1,2 +1,6 @@
 # Quick Start Commands — Queflow AI + Kiuee Assistant
 
+1. Create & activate a virtual environment:
+   python3 -m venv .venv
+   source .venv/bin/activate
+
