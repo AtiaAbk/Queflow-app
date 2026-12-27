@@ -14,3 +14,6 @@ from queflow.config import CATEGORIES, DEFAULT_DB_PATH, PRIORITIES
 from queflow.models import DATETIME_FMT, NotificationRecord, TaskItem, now_local, parse_db_time
 
 
+class TaskRepository:
+    """Thread-safe SQLite repository backward-compatible with legacy tasks.db."""
+
