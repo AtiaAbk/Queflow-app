@@ -74,3 +74,39 @@ class VoiceSpeaker:
             finally:
                 self._queue.task_done()
 
+    def _speak_sync(self, phrase: str) -> bool:
+        # 1. Native macOS `say` utility (smooth, zero GIL lockups)
+        if self._say_bin:
+            cmd = [self._say_bin, "-r", str(self.rate_wpm)]
+            if self.voice_name:
+                cmd.extend(["-v", self.voice_name])
+            cmd.append(phrase)
+            res = subprocess.run(cmd, check=False, capture_output=True)
+            if res.returncode == 0:
+                return True
+            # Retry without specific voice name in case voice isn't installed
+            res2 = subprocess.run(
+                [self._say_bin, "-r", str(self.rate_wpm), phrase],
+                check=False,
+                capture_output=True,
+            )
+            return res2.returncode == 0
+
+        # 2. Cross-platform pyttsx3 fallback (Windows SAPI5 / Linux)
+        try:
+            import pyttsx3
+
+            engine = pyttsx3.init()
+            engine.setProperty("rate", self.rate_wpm)
+            engine.say(phrase)
+            engine.runAndWait()
+            return True
+        except Exception:
+            pass
+
+        # 3. Linux CLI fallback
+        if self._espeak_bin:
+            res = subprocess.run([self._espeak_bin, phrase], check=False, capture_output=True)
+            return res.returncode == 0
+
+        return False
