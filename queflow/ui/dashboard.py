@@ -54,3 +54,31 @@ def render_queflow_app(db_path: Optional[str] = None) -> None:
     if "kiuee_last_reply" not in st.session_state:
         st.session_state.kiuee_last_reply = ""
     if "startup_checked" not in st.session_state:
+        st.session_state.startup_checked = True
+        new_alerts = daemon.check_once(include_pending_digest=True, os_alert=cfg.notifications_enabled)
+        for alert in new_alerts[:2]:
+            st.toast(f"{alert.title} — {alert.message}", icon="🔔")
+
+    # Apply interactive sidebar overrides
+    cfg.llm_provider = st.session_state.kiuee_provider
+    cfg.tts_enabled = st.session_state.kiuee_tts
+    cfg.notifications_enabled = st.session_state.kiuee_os_notif
+    daemon.config.notifications_enabled = cfg.notifications_enabled
+    daemon.config.tts_enabled = cfg.tts_enabled
+
+    agent = KiueeAgent(repo=repo, config=cfg)
+    notifier = DesktopNotifier(repo=repo, config=cfg)
+    desktop_speaker = VoiceSpeaker(enabled=st.session_state.kiuee_desktop_tts)
+
+    _render_sidebar(cfg, repo, agent, notifier, daemon)
+
+    ref = now_local()
+    metrics = repo.get_metrics(ref)
+
+    # ── HERO HEADER ──
+    provider_badge = html.escape(agent.llm.active_provider_label())
+    st.markdown(
+        f"""
+        <div class="app-header">
+            <div class="header-top">
+                <div class="app-title">⚡ <span>Queflow</span> AI</div>
