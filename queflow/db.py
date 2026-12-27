@@ -351,3 +351,11 @@ class TaskRepository:
                 (stage, stamp, int(task_id)),
             )
 
+    def delete_task(self, task_id: int) -> Optional[TaskItem]:
+        existing = self.get_task_by_id(task_id)
+        if not existing:
+            return None
+        with self._connect() as conn:
+            conn.execute("DELETE FROM tasks WHERE id = ?", (int(task_id),))
+        return existing
+
