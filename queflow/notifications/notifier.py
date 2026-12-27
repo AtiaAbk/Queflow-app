@@ -63,3 +63,52 @@ class DesktopNotifier:
 
         return record
 
+    def send_os_banner(
+        self,
+        title: str,
+        message: str,
+        subtitle: str = "Kiuee AI • Queflow",
+    ) -> bool:
+        """Dispatch a native OS desktop notification banner."""
+        # 1. macOS Notification Center via osascript
+        if self._osascript:
+            t_esc = _escape_applescript(title)
+            m_esc = _escape_applescript(message)
+            s_esc = _escape_applescript(subtitle)
+            script = (
+                f'display notification "{m_esc}" '
+                f'with title "{t_esc}" subtitle "{s_esc}" sound name "Glass"'
+            )
+            res = subprocess.run(
+                [self._osascript, "-e", script],
+                check=False,
+                capture_output=True,
+            )
+            if res.returncode == 0:
+                return True
+
+        # 2. Linux libnotify via notify-send
+        if self._notify_send:
+            res = subprocess.run(
+                [self._notify_send, f"{title} ({subtitle})", message],
+                check=False,
+                capture_output=True,
+            )
+            if res.returncode == 0:
+                return True
+
+        # 3. Optional plyer fallback (Windows / cross-platform)
+        try:
+            from plyer import notification as plyer_notif
+
+            plyer_notif.notify(
+                title=title,
+                message=message,
+                app_name="Queflow Kiuee",
+                timeout=6,
+            )
+            return True
+        except Exception:
+            pass
+
+        return False
