@@ -110,3 +110,31 @@ html, body, [class*="css"], .stApp {
 .kiuee-box {
     background: rgba(15, 27, 61, 0.55);
     border: 1px solid rgba(96, 165, 250, 0.2);
+    border-radius: 14px;
+    padding: 0.85rem 1rem;
+    margin: 0.55rem 0 0.85rem 0;
+}
+.chat-user {
+    font-size: 0.82rem;
+    color: #93c5fd;
+    margin-bottom: 0.25rem;
+}
+.chat-kiuee {
+    font-size: 0.88rem;
+    color: #f1f5f9;
+    font-weight: 500;
+    line-height: 1.45;
+}
+
+/* ── TASK CARDS ── */
+.task-card {
+    background: rgba(20, 40, 90, 0.36);
+    border: 1px solid rgba(74, 158, 255, 0.15);
+    border-radius: 12px;
+    padding: 0.82rem 1.05rem;
+    margin-bottom: 0.55rem;
+}
+.task-top {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
