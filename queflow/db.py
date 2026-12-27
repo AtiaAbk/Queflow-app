@@ -206,3 +206,57 @@ class TaskRepository:
             ]
         return items
 
+    def find_best_match(
+        self,
+        query: Optional[str] = None,
+        task_id: Optional[int] = None,
+        prefer_pending: bool = True,
+    ) -> Optional[TaskItem]:
+        """Find a task by explicit ID, exact substring, or fuzzy title similarity."""
+        if task_id is not None:
+            found = self.get_task_by_id(task_id)
+            if found:
+                return found
+
+        if not query or not query.strip():
+            return None
+
+        needle = query.strip().lower()
+        if needle.startswith("#") and needle[1:].isdigit():
+            found = self.get_task_by_id(int(needle[1:]))
+            if found:
+                return found
+        if needle.isdigit():
+            found = self.get_task_by_id(int(needle))
+            if found:
+                return found
+
+        all_tasks = self.list_tasks()
+        if not all_tasks:
+            return None
+
+        candidates = sorted(
+            all_tasks,
+            key=lambda t: (t.is_done if prefer_pending else False, t.scheduled_dt),
+        )
+
+        # 1. Exact case-insensitive match
+        for item in candidates:
+            if item.task.lower() == needle:
+                return item
+
+        # 2. Substring match
+        for item in candidates:
+            if needle in item.task.lower() or item.task.lower() in needle:
+                return item
+
+        # 3. Fuzzy sequence ratio
+        scored: List[Tuple[float, TaskItem]] = []
+        for item in candidates:
+            ratio = difflib.SequenceMatcher(None, needle, item.task.lower()).ratio()
+            bonus = 0.05 if (prefer_pending and not item.is_done) else 0.0
+            scored.append((ratio + bonus, item))
+        scored.sort(key=lambda pair: pair[0], reverse=True)
+        best_score, best_task = scored[0]
+        return best_task if best_score >= 0.48 else None
+
