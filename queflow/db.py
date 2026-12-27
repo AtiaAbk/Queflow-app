@@ -269,3 +269,63 @@ class TaskRepository:
             )
         return self.get_task_by_id(task_id)
 
+    def update_task(
+        self,
+        task_id: int,
+        name: Optional[str] = None,
+        task_time: Optional[str | datetime] = None,
+        priority: Optional[str] = None,
+        category: Optional[str] = None,
+        notes: Optional[str] = None,
+        reminder_minutes: Optional[int] = None,
+    ) -> Optional[TaskItem]:
+        existing = self.get_task_by_id(task_id)
+        if not existing:
+            return None
+
+        new_name = name.strip() if (name and name.strip()) else existing.task
+        if isinstance(task_time, datetime):
+            new_time = task_time.strftime(DATETIME_FMT)
+        elif isinstance(task_time, str) and task_time.strip():
+            new_time = parse_db_time(task_time).strftime(DATETIME_FMT)
+        else:
+            new_time = existing.time
+
+        new_priority = (
+            priority.lower().strip()
+            if (priority and priority.lower().strip() in PRIORITIES)
+            else existing.priority
+        )
+        new_category = (
+            category.lower().strip()
+            if (category and category.lower().strip() in CATEGORIES)
+            else existing.category
+        )
+        new_notes = notes if notes is not None else existing.notes
+        new_rem = int(reminder_minutes) if reminder_minutes is not None else existing.reminder_minutes
+        # Reset reminder stage whenever scheduled time changes
+        new_stage = "" if new_time != existing.time else existing.reminded_stage
+        stamp = now_local().strftime(DATETIME_FMT)
+
+        with self._connect() as conn:
+            conn.execute(
+                """
+                UPDATE tasks
+                SET task = ?, time = ?, priority = ?, category = ?, notes = ?,
+                    reminder_minutes = ?, reminded_stage = ?, updated_at = ?
+                WHERE id = ?
+                """,
+                (
+                    new_name,
+                    new_time,
+                    new_priority,
+                    new_category,
+                    new_notes,
+                    new_rem,
+                    new_stage,
+                    stamp,
+                    int(task_id),
+                ),
+            )
+        return self.get_task_by_id(task_id)
+
