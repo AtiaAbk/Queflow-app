@@ -80,3 +80,17 @@ class DesktopVoiceListener:
                 return TranscriptResult(ok=False, error=err_name)
             return TranscriptResult(ok=False, error=f"{err_name}: {exc}")
 
+    def run_continuous_loop(
+        self,
+        on_transcript: Callable[[str], None],
+        stop_check: Callable[[], bool],
+    ) -> None:
+        """Continuously listen for utterances until stop_check() returns True."""
+        self.calibrate(duration=0.6)
+        while not stop_check():
+            result = self.listen_once(timeout=4.0)
+            if result.ok and result.text:
+                on_transcript(result.text)
+
+
+Tuple_Status = tuple[bool, str]
