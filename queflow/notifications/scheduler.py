@@ -128,3 +128,11 @@ class ReminderDaemon:
 
         return emitted
 
+    def start(self) -> None:
+        """Start background polling thread if not already running."""
+        if self._thread and self._thread.is_alive():
+            return
+        self._stop_event.clear()
+        self._thread = threading.Thread(target=self._loop, daemon=True, name="KiueeReminderDaemon")
+        self._thread.start()
+
