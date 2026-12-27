@@ -54,3 +54,31 @@ html, body, [class*="css"], .stApp {
     color: rgba(190, 216, 255, 0.76);
     margin: 0.35rem 0 0.95rem 0;
 }
+.meta-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+.current-time {
+    display: inline-block;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #a8d4ff;
+    background: rgba(74, 158, 255, 0.13);
+    border: 1px solid rgba(74, 158, 255, 0.28);
+    border-radius: 9px;
+    padding: 0.32rem 0.85rem;
+}
+.wake-hint {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #c4b5fd;
+    background: rgba(139, 92, 246, 0.14);
+    border: 1px solid rgba(167, 139, 250, 0.3);
+    border-radius: 9px;
+    padding: 0.32rem 0.85rem;
+}
+
+/* ── PENDING REMINDER ALERT BANNER ── */
