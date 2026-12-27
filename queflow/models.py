@@ -95,3 +95,7 @@ class TaskItem:
             unit = f"{d}d {h}h" if h else f"{d}d"
         return f"Due in {unit}" if mins >= 0 else f"Overdue by {unit}"
 
+    def as_legacy_tuple(self) -> tuple[int, str, str, int]:
+        """Backward-compatible tuple (id, task, time, done) used by original Queflow."""
+        return (self.id, self.task, self.time, int(self.done))
+
