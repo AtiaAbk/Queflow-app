@@ -187,3 +187,10 @@ This project is licensed under the [MIT License](LICENSE).
 
 ---
 
+## 👩‍💻 Author
+
+**Atia Sanjida (Oishi)**  
+- 🌐 Portfolio: [atiaoishi.pages.dev](https://atiaoishi.pages.dev/)
+- 💻 GitHub: [@AtiaAbk](https://github.com/AtiaAbk)
+- 🔗 LinkedIn: [linkedin.com/in/atia-oishe-085947233](https://www.linkedin.com/in/atia-oishe-085947233/)
+- 📧 Email: [atia.abk@gmail.com](mailto:atia.abk@gmail.com)
